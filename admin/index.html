@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RD. | Portfolio Admin</title>
   <link rel="stylesheet" href="../style.css?v=preloader-2">
-  <link rel="stylesheet" href="admin.css?v=auth-totp-1">
-  <script type="module" src="admin.js?v=auth-totp-1"></script>
+  <link rel="stylesheet" href="admin.css?v=studio-interactions-1">
+  <script type="module" src="admin.js?v=studio-interactions-1"></script>
 </head>
 <body data-auth-state="loading">
   <div class="workspace">
@@ -51,18 +51,20 @@
         <a class="auth-back" href="../">← Back to portfolio</a>
       </section>
       <section id="security-panel" class="admin-card" aria-labelledby="security-title" hidden>
-        <p class="eyebrow">ONE MORE STEP</p>
+        <p class="eyebrow">GOOGLE ACCOUNT VERIFIED</p>
         <h2 id="security-title">Verify it’s you<span>.</span></h2>
         <p id="factor-summary"></p>
         <button class="primary" id="enable-authenticator" type="button">Set up Google Authenticator</button>
         <div id="totp-enrollment" hidden>
           <img id="totp-qr" alt="Scan this setup QR code with Google Authenticator" width="240" height="240">
-          <p>Or enter this setup key in Google Authenticator:</p>
-          <code id="totp-secret"></code>
+          <details class="setup-key"><summary>Enter a setup key instead</summary>
+            <code id="totp-secret"></code>
+          </details>
         </div>
         <form id="totp-form" hidden>
           <label>Authenticator code <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></label>
-          <button class="primary" type="submit">Verify code</button>
+          <div class="code-progress"><progress id="code-progress" max="6" value="0" aria-label="Code entry progress"></progress><span id="code-count">0 / 6</span></div>
+          <button class="primary" type="submit" disabled>Verify code</button>
         </form>
         <p id="security-status" role="status" aria-live="polite"></p>
       </section>
@@ -88,6 +90,7 @@
               <p class="media-help">Images, MP4 or WebM videos, PDFs, and documents. Up to 50 MB per file.</p>
               <ul id="media-list"></ul>
             </fieldset>
+            <details id="draft-preview"><summary>Preview draft text</summary><article><h3></h3><p></p></article></details>
             <div class="editor-actions"><button class="primary" type="submit">Save draft</button><button class="primary" id="publish-entry" type="submit">Publish</button><button id="unpublish-entry" type="button" hidden>Unpublish</button><button id="delete-entry" type="button" hidden>Delete draft</button></div>
             <p id="status" role="status"></p>
           </form>

@@ -90,3 +90,27 @@ body:not([data-auth-state="ready"]) :is(#login-panel, #security-panel) {
 [data-theme="dark"] .auth-emblem { background: #34452e; color: #d9e8c2; }
 @media (prefers-reduced-motion: reduce) { .auth-buttons button { transition: none; } .auth-buttons button:hover:not(:disabled) { transform: none; } }
 @media (max-width: 420px) { body:not([data-auth-state="ready"]) .workspace main { padding-inline: 16px; } }
+
+#security-title { margin: 12px 0; font-size: clamp(32px, 5vw, 42px); }
+#security-panel > .primary { width: 100%; margin-top: 20px; }
+#totp-qr { display: block; margin-inline: auto; height: auto; }
+.setup-key, #draft-preview { border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; }
+.workspace summary { padding: 14px; cursor: pointer; font-size: 14px; }
+.setup-key code, #draft-preview article { padding: 0 14px 14px; }
+#draft-preview article { overflow-wrap: anywhere; }
+#draft-preview article p { white-space: pre-wrap; margin-top: 8px; }
+.code-progress { display: flex; align-items: center; gap: 12px; color: var(--muted); font: 12px var(--mono); }
+.code-progress progress { flex: 1; min-width: 0; height: 6px; accent-color: #759152; }
+.workspace :is(summary, input, textarea, select, button, a):focus-visible { outline: 3px solid #849e60; outline-offset: 3px; }
+.workspace :is(button, summary, .admin-nav a) { transition: background-color .16s, box-shadow .16s, transform .16s; }
+.workspace :is(button, summary, .admin-nav a):hover:not(:disabled) { box-shadow: inset 0 0 0 2px #82956f88; }
+.workspace button:not(:disabled):active { transform: translateY(1px); }
+#totp-form button:disabled:not([aria-busy]) { cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  #security-panel:not([hidden]), #totp-enrollment:not([hidden]), #draft-preview[open] article { animation: studio-reveal .22s ease-out; }
+  @keyframes studio-reveal { from { opacity: .4; transform: translateY(4px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace :is(button, summary, .admin-nav a) { transition: none; }
+  .workspace button:not(:disabled):active { transform: none; }
+}

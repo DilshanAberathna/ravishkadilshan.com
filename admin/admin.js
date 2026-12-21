@@ -12,6 +12,26 @@ const securityMessage = document.querySelector('#security-status');
 const logout = document.querySelector('#sign-out');
 let access = {};
 let authAvailable = false;
+const codeForm = document.querySelector('#totp-form');
+const codeInput = codeForm.elements.namedItem('code');
+const verifyButton = codeForm.querySelector('button');
+function updateCodeProgress() {
+  const length = codeInput.value.length;
+  document.querySelector('#code-progress').value = length;
+  document.querySelector('#code-count').textContent = length + ' / 6';
+  verifyButton.disabled = length !== 6 || verifyButton.hasAttribute('aria-busy');
+}
+codeInput.addEventListener('input', () => {
+  codeInput.value = codeInput.value.replace(/[^0-9]/g, '');
+  updateCodeProgress();
+});
+codeInput.addEventListener('paste', event => {
+  const pasted = event.clipboardData?.getData('text').trim();
+  if (!pasted || !/^\d{3}[ -]?\d{3}$/.test(pasted)) return;
+  event.preventDefault();
+  codeInput.value = pasted.replace(/\D/g, '');
+  updateCodeProgress();
+});
 const retryLogin = document.querySelector('#retry-login');
 function availability(ready) {
   authAvailable = ready;
@@ -73,7 +93,11 @@ async function action(button, callback, message = securityMessage) {
   message.textContent = '';
   try {await callback();}
   catch (error) {message.textContent = error.message || 'Authentication failed. Please try again.';}
-  finally {button.disabled = button.matches('#google-login') && !authAvailable; button.removeAttribute('aria-busy');}
+  finally {
+    button.removeAttribute('aria-busy');
+    if (button === verifyButton) updateCodeProgress();
+    else button.disabled = button.matches('#google-login') && !authAvailable;
+  }
 }
 retryLogin.addEventListener('click', () => action(retryLogin, refreshAccess, loginMessage));
 function checked(result) {
@@ -111,6 +135,7 @@ document.querySelector('#totp-form').addEventListener('submit', event => {
     securityMessage.textContent = 'Checking your code…';
     checked(await authClient.twoFactor.verifyTotp({code, trustDevice: false}));
     form.reset();
+    updateCodeProgress();
     document.querySelector('#totp-enrollment').hidden = true;
     document.querySelector('#totp-qr').removeAttribute('src');
     document.querySelector('#totp-secret').textContent = '';
@@ -136,6 +161,15 @@ const sections = {
 };
 const storageKey = 'rd-portfolio-admin-drafts-v1';
 const editor = document.querySelector('#editor');
+const draftPreview = document.querySelector('#draft-preview');
+function updateDraftPreview() {
+  draftPreview.querySelector('h3').textContent = editor.elements.title.value.trim() || 'Untitled draft';
+  draftPreview.querySelector('p').textContent = editor.elements.body.value.trim() || 'Your draft text will appear here.';
+}
+draftPreview.addEventListener('toggle', updateDraftPreview);
+editor.addEventListener('input', () => {
+  if (draftPreview.open) updateDraftPreview();
+});
 const entries = document.querySelector('#entries');
 const status = document.querySelector('#status');
 const deleteButton = document.querySelector('#delete-entry');
@@ -231,6 +265,7 @@ function openDraft(draft) {
       if (draft[field]) editor.elements.namedItem(field).value = draft[field];
     }
   }
+  updateDraftPreview();
   const isPublished = published.some(item => item.id === activeId);
   deleteButton.hidden = !draft || isPublished;
   unpublish.hidden = !isPublished;
