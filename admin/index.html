@@ -7,7 +7,7 @@
   <title>RD. | Portfolio Admin</title>
   <link rel="stylesheet" href="../style.css?v=preloader-2">
   <link rel="stylesheet" href="admin.css?v=github-field">
-  <script src="admin.js?v=restructure-2" defer></script>
+  <script type="module" src="admin.js?v=vercel-1"></script>
 </head>
 <body>
   <div class="workspace">
@@ -30,13 +30,21 @@
       <a class="portfolio-link" href="../">View portfolio ↗</a>
     </aside>
     <main>
-      <header class="admin-top"><span class="eyebrow">CONTENT WORKSPACE</span><div class="admin-top-actions"><span class="badge">LOCAL ADMIN</span><button class="theme-toggle" type="button" aria-pressed="false">Dark mode</button></div></header>
+      <header class="admin-top"><span class="eyebrow">CONTENT WORKSPACE</span><div class="admin-top-actions"><span class="badge">PORTFOLIO ADMIN</span><button id="sign-out" type="button" hidden>Sign out</button><button class="theme-toggle" type="button" aria-pressed="false">Dark mode</button></div></header>
       <div class="admin-heading">
         <p class="eyebrow">PORTFOLIO / ADMIN</p>
         <h1>Manage content<span>.</span></h1>
         <p>Save drafts in this browser, then publish entries to your portfolio.</p>
       </div>
-      <div class="admin-grid">
+      <section id="login-panel" class="admin-card" aria-labelledby="login-title">
+        <h2 id="login-title">Sign in</h2>
+        <form id="sign-in">
+          <label>Admin key <input name="token" type="password" autocomplete="current-password" required></label>
+          <button class="primary" type="submit">Sign in</button>
+          <p id="login-status" role="status"></p>
+        </form>
+      </section>
+      <div class="admin-grid" hidden>
         <section class="admin-card" aria-labelledby="entries-title">
           <div class="card-head"><h2 id="entries-title">Profile</h2><button id="new-entry" type="button">+ New draft</button></div>
           <ul id="entries"></ul>

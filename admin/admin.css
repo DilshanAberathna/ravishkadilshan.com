@@ -41,3 +41,5 @@
 .admin-top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 [data-theme="dark"] .admin-card { background: #202820; }
 [data-theme="dark"] :is(.badge, #entries button[aria-current]) { background: #364633; }
+
+[hidden] { display: none !important; }
