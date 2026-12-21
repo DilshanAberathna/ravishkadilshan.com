@@ -7,7 +7,7 @@
   <title>RD. | Portfolio Admin</title>
   <link rel="stylesheet" href="../style.css?v=preloader-2">
   <link rel="stylesheet" href="admin.css?v=github-field">
-  <script type="module" src="admin.js?v=vercel-1"></script>
+  <script type="module" src="admin.js?v=account-auth-1"></script>
 </head>
 <body>
   <div class="workspace">
@@ -37,12 +37,28 @@
         <p>Save drafts in this browser, then publish entries to your portfolio.</p>
       </div>
       <section id="login-panel" class="admin-card" aria-labelledby="login-title">
-        <h2 id="login-title">Sign in</h2>
-        <form id="sign-in">
-          <label>Admin key <input name="token" type="password" autocomplete="current-password" required></label>
-          <button class="primary" type="submit">Sign in</button>
-          <p id="login-status" role="status"></p>
+        <h2 id="login-title">Admin sign-in</h2>
+        <p>Sign in with your administrator Google account to set up or recover access. Once enrolled, you can use your security key or passkey directly.</p>
+        <button class="primary" id="google-login" type="button">Continue with Google</button>
+        <button id="passkey-login" data-passkey-login type="button">Use security key or passkey</button>
+        <p id="login-status" role="status"></p>
+      </section>
+      <section id="security-panel" class="admin-card" aria-labelledby="security-title" hidden>
+        <h2 id="security-title">Admin security</h2>
+        <p id="factor-summary"></p>
+        <button id="factor-login" data-passkey-login type="button">Verify security key or passkey</button>
+        <button id="register-key" type="button">Register a security key or passkey</button>
+        <button id="enable-authenticator" type="button">Set up Google Authenticator backup</button>
+        <div id="totp-enrollment" hidden>
+          <img id="totp-qr" alt="Scan this setup QR code with Google Authenticator" width="240" height="240">
+          <p>Or enter this setup key in Google Authenticator:</p>
+          <code id="totp-secret"></code>
+        </div>
+        <form id="totp-form" hidden>
+          <label>Authenticator code <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></label>
+          <button class="primary" type="submit">Verify code</button>
         </form>
+        <p id="security-status" role="status"></p>
       </section>
       <div class="admin-grid" hidden>
         <section class="admin-card" aria-labelledby="entries-title">

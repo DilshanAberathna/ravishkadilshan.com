@@ -18,6 +18,10 @@ Run `python3 server.py` from this folder. Open http://127.0.0.1:4173/admin/ to s
 
 The publishing server binds to loopback and checks the request origin. It is a local editing service. A hosted admin needs authentication and a deployment-specific storage setup.
 
+## Administrator authentication
+
+See [ADMIN-AUTH.md](ADMIN-AUTH.md) for the single Gmail administrator, security-key/passkey sign-in, and Google Authenticator backup. The old admin-key login has been replaced.
+
 ## Vercel hosting
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for the hosted backend, admin sign-in, persistent content and media, local content import, and Cloudflare DNS cutover. The hosted frontend is built with `npm run build`; published entries use Neon and uploads use Vercel Blob. The local Python server remains available for local editing.
