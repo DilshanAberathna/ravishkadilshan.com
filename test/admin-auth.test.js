@@ -6,7 +6,7 @@ import {serializeSignedCookie} from 'better-call';
 import {createOTP} from '@better-auth/utils/otp';
 import {base32} from '@better-auth/utils/base32';
 import {authDatabase} from '../test-support/auth-db.js';
-import {authOptions} from '../lib/auth.js';
+import {authOptions, authConfigurationIssues} from '../lib/auth.js';
 import {createAuthorizer} from '../lib/http.js';
 import {createContentHandler} from '../api/content.js';
 import {ADMIN_EMAIL} from '../lib/auth-policy.js';
@@ -126,4 +126,9 @@ test('Authenticator attempts are limited across different client IPs', async () 
   for (let i = 0; i < 6; i++) last = await call('/two-factor/verify-totp', {code: 'not-a-code'}, currentCookie, `192.0.2.${i + 1}`);
   assert.equal(last.response.status, 429);
   assert.match(last.data.message, /Wait a minute/);
+});
+
+test('configuration diagnostics list missing names without exposing secret values', () => {
+  assert.deepEqual(authConfigurationIssues({DATABASE_URL: 'private-db-value', BETTER_AUTH_SECRET: 'short-secret', GOOGLE_CLIENT_ID: '   '}),
+    ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'BETTER_AUTH_SECRET (at least 32 characters)']);
 });

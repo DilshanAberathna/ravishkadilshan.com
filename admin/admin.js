@@ -12,13 +12,21 @@ const loginMessage = document.querySelector('#login-status');
 const securityMessage = document.querySelector('#security-status');
 const logout = document.querySelector('#sign-out');
 let access = {};
+let authAvailable = false;
+const retryLogin = document.querySelector('#retry-login');
+function availability(ready) {
+  authAvailable = ready;
+  for (const button of loginPanel.querySelectorAll('[data-passkey-login], #google-login')) button.disabled = !ready;
+}
 function lockEditor() {
+  document.body.dataset.authState = 'signed-out';
   workspace.hidden = true;
   loginPanel.hidden = false;
   securityPanel.hidden = true;
 }
 async function refreshAccess() {
   if (localServer) {
+    document.body.dataset.authState = 'ready';
     workspace.hidden = false;
     loginPanel.hidden = true;
     securityPanel.hidden = true;
@@ -27,8 +35,15 @@ async function refreshAccess() {
   }
   try {
     const response = await fetch('/api/session', {cache: 'no-store'});
-    if (!response.ok) throw new Error('Account sign-in is not configured yet.');
+    if (!response.ok) {
+      throw new Error(response.status === 503
+        ? 'Sign-in setup is incomplete. Google authentication must be configured before you can continue.'
+        : 'Sign-in is temporarily unavailable. Please try again.');
+    }
     access = await response.json();
+    availability(true);
+    retryLogin.hidden = true;
+    loginMessage.textContent = '';
     if (access.origin && access.origin !== location.origin) {
       location.replace(access.origin + '/admin/');
       return;
@@ -38,6 +53,7 @@ async function refreshAccess() {
     securityPanel.hidden = !access.authenticated;
     const ready = access.verified && access.passkeys > 0 && access.authenticator;
     workspace.hidden = !ready;
+    document.body.dataset.authState = ready ? 'ready' : access.authenticated ? 'verify' : 'signed-out';
     document.querySelector('#factor-login').hidden = !access.authenticated || access.verified;
     document.querySelector('#register-key').hidden = !access.authenticated || (access.passkeys > 0 && !access.verified);
     document.querySelector('#enable-authenticator').hidden = !access.verified || !access.passkeys || access.authenticator;
@@ -48,20 +64,37 @@ async function refreshAccess() {
       : access.verified ? 'Your admin session is verified. Both authentication methods are enrolled.'
       : 'Verify your security key, or enter a Google Authenticator code.';
     if (ready) await loadPublished();
-  } catch (error) {lockEditor(); loginMessage.textContent = error.message;}
+  } catch (error) {
+    lockEditor();
+    availability(false);
+    document.body.dataset.authState = 'error';
+    retryLogin.hidden = false;
+    loginMessage.textContent = error.message;
+  }
 }
 async function action(button, callback, message = securityMessage) {
   button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
   message.textContent = '';
   try {await callback();}
   catch (error) {message.textContent = error.message || 'Authentication failed. Please try again.';}
-  finally {button.disabled = false;}
+  finally {button.disabled = button.matches('#google-login, [data-passkey-login]') && !authAvailable; button.removeAttribute('aria-busy');}
 }
+retryLogin.addEventListener('click', () => action(retryLogin, refreshAccess, loginMessage));
 function checked(result) {
-  if (result.error) throw new Error(result.error.message || 'Authentication failed.');
+  if (result.error) {
+    const error = result.error;
+    const message = error.status === 503
+      ? 'Sign-in setup is incomplete. Please finish configuring Google authentication.'
+      : ['ERROR_CEREMONY_ABORTED', 'ERROR_CEREMONY_TIMEOUT', 'ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY'].includes(error.code)
+        ? 'The security-key request was cancelled or timed out. Try again, or use Google and your Authenticator backup.'
+        : error.message || 'Could not sign in. Please try again.';
+    throw new Error(message);
+  }
   return result.data;
 }
 document.querySelector('#google-login').addEventListener('click', event => action(event.currentTarget, async () => {
+  loginMessage.textContent = 'Opening Google sign-in…';
   checked(await authClient.signIn.social({provider: 'google', callbackURL: '/admin/'}));
 }, loginMessage));
 for (const button of document.querySelectorAll('[data-passkey-login]')) {

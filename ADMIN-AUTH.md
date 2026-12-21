@@ -67,3 +67,9 @@ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:auth-browser
 ```
 
 The browser test uses an isolated embedded Postgres database and a virtual FIDO2 security key. It seeds a verified Google identity; it does not authenticate a real Google account. Tests cover actual passkey registration/sign-in, TOTP enrollment and verification, blocked Google-only access, non-owner rejection, expired MFA, sign-out, request origin checks, and private media behavior. Real Google consent/callback, your hardware key, and production secrets still need the live enrollment checks above.
+
+## If login says authentication failed
+
+A 503 response from `/api/session` means the server cannot start authentication. Check that `DATABASE_URL`, `BETTER_AUTH_SECRET` (at least 32 characters), `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` exist in Vercel **Production**, then redeploy. The endpoint lists missing or invalid variable names; it never returns their secret values. `BETTER_AUTH_URL` should be `https://ravishkadilshan.com`.
+
+After setup, a database error can mean `auth-schema.sql` has not been applied to the database used by `DATABASE_URL`. A Google redirect error means the OAuth redirect URI must exactly match `https://ravishkadilshan.com/api/auth/callback/google`. While the Google app is in Testing, add the administrator Gmail as a test user.
