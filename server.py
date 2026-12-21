@@ -34,7 +34,7 @@ SECTIONS = {'profile', 'projects', 'blogs', 'writeups', 'achievements', 'career'
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(ROOT), **kwargs)
+        super().__init__(*args, directory=str(ROOT / 'public' if (ROOT / 'public' / 'index.html').is_file() else ROOT), **kwargs)
 
     def allowed_host(self):
         if self.headers.get('Host') != '127.0.0.1:4173':

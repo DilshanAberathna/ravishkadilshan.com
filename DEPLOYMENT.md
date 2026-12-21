@@ -8,7 +8,7 @@ The static portfolio and `/admin/` editor are built into `public/`. Vercel serve
 2. In Neon, select organization `org-square-truth-38595037`, project `jolly-mode-68695802`, and branch `br-shy-hill-bi0dia9g`. Confirm its name and contents before changing it. Apply the version-controlled `schema.sql` to that branch using the SQL editor or a direct connection. It creates a new table and index; it does not replace existing tables. Test the migration on an isolated Neon branch first if this branch already contains production data.
 3. Add the branch's pooled connection string as Vercel's secret `DATABASE_URL`. Use the same branch for the schema and connection string. Use a separate database branch for preview deployments that may change content.
 4. Create a **private** Vercel Blob store, connect it to this Vercel project, and confirm it supplies `BLOB_READ_WRITE_TOKEN`. Preview deployments should use a separate store where possible.
-5. Generate a random admin key locally, for example `openssl rand -hex 32`. Store it in your password manager and as Vercel's secret `PORTFOLIO_ADMIN_TOKEN`. Do not paste secrets into GitHub, the site, or chat. The server requires at least 32 characters; use a generated key, not a memorable password.
+5. Follow [ADMIN-AUTH.md](ADMIN-AUTH.md) to apply the separate authentication schema and configure Google OAuth, passkeys, and Google Authenticator. Only `ravishkaoffc@gmail.com` is authorized. Set its documented authentication environment variables before deployment.
 6. Set the variables for the deployment environment being tested and redeploy. Environment changes do not update an existing deployment.
 
 The current Neon connection was incorrectly scoped to the branch ID as though it were a project ID. Reconnect it with the project ID above before using the integration to apply the schema. No schema was applied by this change.
@@ -16,11 +16,11 @@ The current Neon connection was incorrectly scoped to the branch ID as though it
 ## Verify before switching DNS
 
 - Open the Vercel deployment URL: the portfolio loads, and `/api/content` returns a JSON array.
-- Open `/admin/`, sign in using the generated admin key, publish a test entry, reload the portfolio, edit the entry, and unpublish it.
+- Open `/admin/`, sign in with your enrolled security key or Google plus an Authenticator code, publish a test entry, reload the portfolio, edit the entry, and unpublish it.
 - Upload an image, a document, and a video larger than 5 MB (up to 50 MB). Publish their entry and check the portrait/download/video. Files go directly to Blob, bypassing Vercel function request-size limits.
 - Sign out, confirm publishing is inaccessible, and confirm an API write without authorization returns 401.
 
-The admin key stays in page memory only. Refreshing or signing out clears it. Rotating the Vercel environment secret and redeploying invalidates the previous key. The static admin shell is public; publishing and upload-token issuance require the key.
+The administrator identity and eight-hour session are managed by Better Auth. Only an MFA-verified session belonging to the sole allowed Gmail account can publish or request upload tokens. See [ADMIN-AUTH.md](ADMIN-AUTH.md) for setup and recovery. The static admin shell is public; the editor and write operations require account authentication.
 
 Files are stored privately. The server streams an attachment through `/media/<id>` only while a published entry references it; visitors never receive a storage token or redirect to a private Blob URL. Published attachments are intentionally viewable by all portfolio visitors. Unpublishing removes access on subsequent requests; already downloaded copies and streams already in progress cannot be recalled. Removing an attachment from a draft does not delete the stored object. Delete obsolete objects from the Blob dashboard when they are no longer referenced by published entries. Video playback and seeking use byte-range responses, and documents retain their original download names.
 
@@ -54,4 +54,4 @@ Rollback: restore the saved GitHub Pages DNS records in Cloudflare and its GitHu
 
 Run `npm ci`, `npm test`, and `npm run build`. `npm test` uses an embedded Postgres engine with Neon's HTTP transport adapted to it; no cloud database is needed. This verifies the schema and publication transactions, authorization, validation, private streaming above 4.5 MB, video ranges, document download names, and unpublished media routing. Blob responses in automated tests use a storage stub; the live private store still needs testing. Real Neon credentials, Blob uploads, Vercel deployment, and custom-domain TLS require the live checks above.
 
-For the existing local editing service, run `python3 server.py` and use `http://127.0.0.1:4173/admin/`. Hosted writes require authentication; the loopback service retains its existing local-only origin/host checks. The original HTML can still be opened directly for a static preview.
+For the existing local editing service, first run `npm run build`, then run `python3 server.py` and use `http://127.0.0.1:4173/admin/`. Hosted writes require authentication; the loopback service retains its existing local-only origin/host checks. The original HTML can still be opened directly for a static preview.

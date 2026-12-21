@@ -1,42 +1,105 @@
 import {mediaTypes, mediaLimit} from '../lib/validation.js';
-let adminToken = '';
+import {createAuthClient} from 'better-auth/client';
+import {twoFactorClient} from 'better-auth/client/plugins';
+import {passkeyClient} from '@better-auth/passkey/client';
+import QRCode from 'qrcode';
+const authClient = createAuthClient({plugins: [passkeyClient(), twoFactorClient()]});
 const localServer = ['127.0.0.1', 'localhost'].includes(location.hostname);
 const loginPanel = document.querySelector('#login-panel');
 const workspace = document.querySelector('.admin-grid');
+const securityPanel = document.querySelector('#security-panel');
+const loginMessage = document.querySelector('#login-status');
+const securityMessage = document.querySelector('#security-status');
 const logout = document.querySelector('#sign-out');
-function authHeaders() { return adminToken ? {Authorization: 'Bearer ' + adminToken} : {}; }
+let access = {};
 function lockEditor() {
-  adminToken = '';
   workspace.hidden = true;
   loginPanel.hidden = false;
-  logout.hidden = true;
+  securityPanel.hidden = true;
 }
-document.querySelector('#sign-in').addEventListener('submit', async event => {
-  event.preventDefault();
-  const input = event.currentTarget.elements.namedItem('token');
-  const token = input.value;
-  input.value = '';
-  const message = document.querySelector('#login-status');
-  const button = event.currentTarget.querySelector('button');
-  button.disabled = true;
-  try {
-    const response = await fetch('/api/session', {method: 'POST', headers: {Authorization: 'Bearer ' + token}});
-    if (!response.ok) throw new Error();
-    adminToken = token;
-    loginPanel.hidden = true;
+async function refreshAccess() {
+  if (localServer) {
     workspace.hidden = false;
-    logout.hidden = false;
-    message.textContent = '';
-    await loadPublished();
-  } catch { message.textContent = 'Could not sign in. Check your admin key and deployment settings.'; }
-  finally { button.disabled = false; }
-});
-logout.addEventListener('click', lockEditor);
-if (localServer) {
-  workspace.hidden = false;
-  loginPanel.hidden = true;
-  logout.hidden = true;
+    loginPanel.hidden = true;
+    securityPanel.hidden = true;
+    logout.hidden = true;
+    return;
+  }
+  try {
+    const response = await fetch('/api/session', {cache: 'no-store'});
+    if (!response.ok) throw new Error('Account sign-in is not configured yet.');
+    access = await response.json();
+    if (access.origin && access.origin !== location.origin) {
+      location.replace(access.origin + '/admin/');
+      return;
+    }
+    loginPanel.hidden = access.authenticated;
+    logout.hidden = !access.authenticated;
+    securityPanel.hidden = !access.authenticated;
+    const ready = access.verified && access.passkeys > 0 && access.authenticator;
+    workspace.hidden = !ready;
+    document.querySelector('#factor-login').hidden = !access.authenticated || access.verified;
+    document.querySelector('#register-key').hidden = !access.authenticated || (access.passkeys > 0 && !access.verified);
+    document.querySelector('#enable-authenticator').hidden = !access.verified || !access.passkeys || access.authenticator;
+    document.querySelector('#totp-form').hidden = !access.authenticator || access.verified;
+    document.querySelector('#factor-summary').textContent = !access.passkeys
+      ? 'First, register your security key or passkey. Then set up Google Authenticator as your backup.'
+      : !access.authenticator ? 'Security key registered. Set up Google Authenticator to finish securing your admin account.'
+      : access.verified ? 'Your admin session is verified. Both authentication methods are enrolled.'
+      : 'Verify your security key, or enter a Google Authenticator code.';
+    if (ready) await loadPublished();
+  } catch (error) {lockEditor(); loginMessage.textContent = error.message;}
 }
+async function action(button, callback, message = securityMessage) {
+  button.disabled = true;
+  message.textContent = '';
+  try {await callback();}
+  catch (error) {message.textContent = error.message || 'Authentication failed. Please try again.';}
+  finally {button.disabled = false;}
+}
+function checked(result) {
+  if (result.error) throw new Error(result.error.message || 'Authentication failed.');
+  return result.data;
+}
+document.querySelector('#google-login').addEventListener('click', event => action(event.currentTarget, async () => {
+  checked(await authClient.signIn.social({provider: 'google', callbackURL: '/admin/'}));
+}, loginMessage));
+for (const button of document.querySelectorAll('[data-passkey-login]')) {
+  button.addEventListener('click', event => action(event.currentTarget, async () => {
+    checked(await authClient.signIn.passkey());
+    await refreshAccess();
+  }, button.id === 'passkey-login' ? loginMessage : securityMessage));
+}
+document.querySelector('#register-key').addEventListener('click', event => action(event.currentTarget, async () => {
+  checked(await authClient.passkey.addPasskey({name: 'Admin security key / passkey'}));
+  await refreshAccess();
+}));
+document.querySelector('#enable-authenticator').addEventListener('click', event => action(event.currentTarget, async () => {
+  const data = checked(await authClient.twoFactor.enable({method: 'totp'}));
+  const uri = new URL(data.totpURI);
+  document.querySelector('#totp-secret').textContent = uri.searchParams.get('secret');
+  document.querySelector('#totp-qr').src = await QRCode.toDataURL(data.totpURI);
+  document.querySelector('#totp-enrollment').hidden = false;
+  document.querySelector('#totp-form').hidden = false;
+  securityMessage.textContent = 'Scan this QR code with Google Authenticator, then enter its six-digit code. Keep the setup key private.';
+}));
+document.querySelector('#totp-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  action(form.querySelector('button'), async () => {
+    const code = form.elements.namedItem('code').value.trim();
+    checked(await authClient.twoFactor.verifyTotp({code, trustDevice: false}));
+    form.reset();
+    document.querySelector('#totp-enrollment').hidden = true;
+    document.querySelector('#totp-qr').removeAttribute('src');
+    document.querySelector('#totp-secret').textContent = '';
+    await refreshAccess();
+  });
+});
+logout.addEventListener('click', event => action(event.currentTarget, async () => {
+  checked(await authClient.signOut());
+  location.reload();
+}));
 const sections = {
   sections: ['Custom sections', 'Section name (also used in navigation)', 'Section content', 'Optional link URL'],
   profile: ['Profile', 'Name', 'Bio', 'Profile URL'],
@@ -117,7 +180,7 @@ mediaInput.addEventListener('change', async () => {
           const id = crypto.randomUUID() + '.' + extension;
           const {upload} = await import('@vercel/blob/client');
           const blob = await upload(id, file, {
-            access: 'private', handleUploadUrl: '/api/media', headers: authHeaders(),
+            access: 'private', handleUploadUrl: '/api/media',
             contentType: mediaTypes[extension], multipart: file.size > 5 * 1024 * 1024,
           });
           attachment = {id: blob.pathname, name: file.name};
@@ -210,10 +273,10 @@ function sectionEntries() {
 async function updatePublication(action, draft) {
   const response = await fetch('../api/content', {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', ...authHeaders()},
+    headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({action, draft}),
   });
-  if (response.status === 401) lockEditor();
+  if (response.status === 401 || response.status === 403) { lockEditor(); await refreshAccess(); }
   if (!response.ok) throw new Error('Publishing request failed.');
   published = await response.json();
 }
@@ -298,5 +361,5 @@ async function loadPublished() {
     openSection();
   } catch { status.textContent = 'Published content is unavailable. Check the server or database setup.'; }
 }
-loadPublished();
+refreshAccess();
 openSection();
