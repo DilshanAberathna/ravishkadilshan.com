@@ -26,7 +26,8 @@ const server = createServer(async (req, res) => {
     return res.end(JSON.stringify({authenticated: !!current, verified: hasMfa(current?.session), origin: auth.options.baseURL, ...config}));
   }
   if (path === '/api/content') {res.setHeader('Content-Type', 'application/json'); return res.end('[]');}
-  const target = resolve('public', '.' + (path.endsWith('/') ? path + 'index.html' : path));
+  const filePath = path === '/admin' ? '/admin/index.html' : path;
+  const target = resolve('public', '.' + (filePath.endsWith('/') ? filePath + 'index.html' : filePath));
   if (!target.startsWith(resolve('public') + '/')) {res.statusCode = 404; return res.end();}
   try {
     const data = await readFile(target);
@@ -48,6 +49,10 @@ try {
   const signed = await serializeSignedCookie(context.authCookies.sessionToken.name, seed.token, secret, {path: '/'});
   browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE || '/usr/bin/chromium', headless: true, args: ['--no-sandbox']});
   const page = await browser.newPage();
+  await page.goto(origin + '/admin');
+  await page.waitForFunction(() => document.body.dataset.authState === 'signed-out');
+  assert.equal(await page.locator('.workspace').evaluate(el => getComputedStyle(el).display), 'grid');
+  assert.equal(await page.locator('#google-login').isEnabled(), true);
   await page.goto(origin + '/admin/');
   await page.locator('#google-login').waitFor({state: 'visible'});
   await page.waitForFunction(() => document.body.dataset.authState === 'signed-out');
@@ -78,7 +83,8 @@ try {
   assert.equal(await page.locator('#google-login').isEnabled(), true);
   const noScript = await browser.newContext({javaScriptEnabled: false});
   const staticPage = await noScript.newPage();
-  await staticPage.goto(origin + '/admin/');
+  await staticPage.route('**/admin/admin.css*', route => route.abort());
+  await staticPage.goto(origin + '/admin');
   assert.equal(await staticPage.locator('.workspace aside').isVisible(), false);
   await noScript.close();
   await page.context().addCookies([{name: context.authCookies.sessionToken.name, value: signed.split(';')[0].split('=').slice(1).join('='), domain: 'admin.localhost', path: '/'}]);
