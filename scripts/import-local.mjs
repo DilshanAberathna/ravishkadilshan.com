@@ -18,7 +18,7 @@ for (const entry of entries) {
   const media = [];
   if (entry.media != null && !Array.isArray(entry.media)) throw new Error('Invalid media array.');
   for (const file of entry.media ?? []) {
-    if (!file || !/^[a-f0-9]{32}\.[a-z]+$/.test(file.id)) throw new Error('Invalid local media ID.');
+    if (!file || !/^[a-f0-9]{32}\.[a-z0-9]+$/.test(file.id)) throw new Error('Invalid local media ID.');
     const extension = file.id.split('.').pop();
     if (!mediaTypes[extension]) throw new Error('Unsupported attachment.');
     if (!files.has(file.id)) {
@@ -31,7 +31,7 @@ for (const entry of entries) {
   prepared.push(validateEntry({action: 'publish', draft: {...entry, media}}));
 }
 for (const file of files.values()) {
-  await put(file.id, file.bytes, {access: 'public', contentType: mediaTypes[file.extension],
+  await put(file.id, file.bytes, {access: 'private', contentType: mediaTypes[file.extension],
     addRandomSuffix: false, allowOverwrite: false, multipart: file.bytes.length > 5 * 1024 * 1024});
 }
 for (const entry of prepared) await updateContent('publish', entry);
