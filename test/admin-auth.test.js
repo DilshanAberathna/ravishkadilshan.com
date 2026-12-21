@@ -132,3 +132,13 @@ test('configuration diagnostics list missing names without exposing secret value
   assert.deepEqual(authConfigurationIssues({DATABASE_URL: 'private-db-value', BETTER_AUTH_SECRET: 'short-secret', GOOGLE_CLIENT_ID: '   '}),
     ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'BETTER_AUTH_SECRET (at least 32 characters)']);
 });
+
+test('Google OAuth callback reaches state validation instead of being blocked by the route allowlist', async () => {
+  const {response, data} = await call('/callback/google?error=access_denied&state=invalid-test-state', undefined, '');
+  assert.equal(response.status, 302, JSON.stringify(data));
+  assert.ok(response.headers.get('location'));
+});
+test('other OAuth provider callbacks remain unavailable', async () => {
+  const {response} = await call('/callback/github?error=access_denied&state=invalid-test-state', undefined, '');
+  assert.equal(response.status, 404);
+});
