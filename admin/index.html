@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RD. | Portfolio Admin</title>
   <link rel="stylesheet" href="../style.css?v=preloader-2">
-  <link rel="stylesheet" href="admin.css?v=auth-screen-2">
-  <script type="module" src="admin.js?v=auth-screen-2"></script>
+  <link rel="stylesheet" href="admin.css?v=auth-totp-1">
+  <script type="module" src="admin.js?v=auth-totp-1"></script>
 </head>
 <body data-auth-state="loading">
   <div class="workspace">
@@ -41,10 +41,9 @@
         <p class="eyebrow">PORTFOLIO STUDIO</p>
         <div class="auth-emblem" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="14" width="18" height="14" rx="3"/><path d="M11 14V9a5 5 0 0 1 10 0v5M16 20v3"/></svg></div>
         <h2 id="login-title">Your workspace<br>starts here<span>.</span></h2>
-        <p class="auth-description">Sign in to manage your portfolio. Use Google for first-time setup, then your enrolled security key or passkey.</p>
+        <p class="auth-description">Sign in with your Google account, then enter a code from Google Authenticator.</p>
         <div class="auth-buttons">
           <button class="primary" id="google-login" type="button" disabled><span class="auth-button-symbol" aria-hidden="true">G</span><span>Continue with Google</span><svg class="auth-forward" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 18 18 6M6 6h12v12"/></svg></button>
-          <button id="passkey-login" data-passkey-login type="button" disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="9" r="4"/><path d="m11 12 8 8m-3-3 3-3m-6 0 3-3"/></svg><span>Use security key or passkey</span></button>
         </div>
         <noscript><p>Enable JavaScript to sign in to your workspace.</p></noscript>
         <p id="login-status" role="status" aria-live="polite">Checking sign-in availability…</p>
@@ -55,9 +54,7 @@
         <p class="eyebrow">ONE MORE STEP</p>
         <h2 id="security-title">Verify it’s you<span>.</span></h2>
         <p id="factor-summary"></p>
-        <button id="factor-login" data-passkey-login type="button">Verify security key or passkey</button>
-        <button id="register-key" type="button">Register a security key or passkey</button>
-        <button id="enable-authenticator" type="button">Set up Google Authenticator backup</button>
+        <button class="primary" id="enable-authenticator" type="button">Set up Google Authenticator</button>
         <div id="totp-enrollment" hidden>
           <img id="totp-qr" alt="Scan this setup QR code with Google Authenticator" width="240" height="240">
           <p>Or enter this setup key in Google Authenticator:</p>

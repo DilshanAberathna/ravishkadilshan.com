@@ -1,9 +1,8 @@
 import {mediaTypes, mediaLimit} from '../lib/validation.js';
 import {createAuthClient} from 'better-auth/client';
 import {twoFactorClient} from 'better-auth/client/plugins';
-import {passkeyClient} from '@better-auth/passkey/client';
 import QRCode from 'qrcode';
-const authClient = createAuthClient({plugins: [passkeyClient(), twoFactorClient()]});
+const authClient = createAuthClient({plugins: [twoFactorClient()]});
 const localServer = ['127.0.0.1', 'localhost'].includes(location.hostname);
 const loginPanel = document.querySelector('#login-panel');
 const workspace = document.querySelector('.admin-grid');
@@ -16,7 +15,7 @@ let authAvailable = false;
 const retryLogin = document.querySelector('#retry-login');
 function availability(ready) {
   authAvailable = ready;
-  for (const button of loginPanel.querySelectorAll('[data-passkey-login], #google-login')) button.disabled = !ready;
+  loginPanel.querySelector('#google-login').disabled = !ready;
 }
 function lockEditor() {
   document.body.dataset.authState = 'signed-out';
@@ -50,19 +49,15 @@ async function refreshAccess() {
     }
     loginPanel.hidden = access.authenticated;
     logout.hidden = !access.authenticated;
-    securityPanel.hidden = !access.authenticated;
-    const ready = access.verified && access.passkeys > 0 && access.authenticator;
+    const ready = access.verified && access.authenticator;
     workspace.hidden = !ready;
+    securityPanel.hidden = !access.authenticated || ready;
     document.body.dataset.authState = ready ? 'ready' : access.authenticated ? 'verify' : 'signed-out';
-    document.querySelector('#factor-login').hidden = !access.authenticated || access.verified;
-    document.querySelector('#register-key').hidden = !access.authenticated || (access.passkeys > 0 && !access.verified);
-    document.querySelector('#enable-authenticator').hidden = !access.verified || !access.passkeys || access.authenticator;
-    document.querySelector('#totp-form').hidden = !access.authenticator || access.verified;
-    document.querySelector('#factor-summary').textContent = !access.passkeys
-      ? 'First, register your security key or passkey. Then set up Google Authenticator as your backup.'
-      : !access.authenticator ? 'Security key registered. Set up Google Authenticator to finish securing your admin account.'
-      : access.verified ? 'Your admin session is verified. Both authentication methods are enrolled.'
-      : 'Verify your security key, or enter a Google Authenticator code.';
+    document.querySelector('#enable-authenticator').hidden = access.authenticator;
+    document.querySelector('#totp-form').hidden = !access.authenticator || ready;
+    document.querySelector('#factor-summary').textContent = access.authenticator
+      ? 'Enter the six-digit code from Google Authenticator to open your workspace.'
+      : 'Connect Google Authenticator to verify this sign-in and future visits.';
     if (ready) await loadPublished();
   } catch (error) {
     lockEditor();
@@ -78,7 +73,7 @@ async function action(button, callback, message = securityMessage) {
   message.textContent = '';
   try {await callback();}
   catch (error) {message.textContent = error.message || 'Authentication failed. Please try again.';}
-  finally {button.disabled = button.matches('#google-login, [data-passkey-login]') && !authAvailable; button.removeAttribute('aria-busy');}
+  finally {button.disabled = button.matches('#google-login') && !authAvailable; button.removeAttribute('aria-busy');}
 }
 retryLogin.addEventListener('click', () => action(retryLogin, refreshAccess, loginMessage));
 function checked(result) {
@@ -86,9 +81,7 @@ function checked(result) {
     const error = result.error;
     const message = error.status === 503
       ? 'Sign-in setup is incomplete. Please finish configuring Google authentication.'
-      : ['ERROR_CEREMONY_ABORTED', 'ERROR_CEREMONY_TIMEOUT', 'ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY'].includes(error.code)
-        ? 'The security-key request was cancelled or timed out. Try again, or use Google and your Authenticator backup.'
-        : error.message || 'Could not sign in. Please try again.';
+      : error.message || 'Could not sign in. Please try again.';
     throw new Error(message);
   }
   return result.data;
@@ -97,23 +90,17 @@ document.querySelector('#google-login').addEventListener('click', event => actio
   loginMessage.textContent = 'Opening Google sign-in…';
   checked(await authClient.signIn.social({provider: 'google', callbackURL: '/admin/'}));
 }, loginMessage));
-for (const button of document.querySelectorAll('[data-passkey-login]')) {
-  button.addEventListener('click', event => action(event.currentTarget, async () => {
-    checked(await authClient.signIn.passkey());
-    await refreshAccess();
-  }, button.id === 'passkey-login' ? loginMessage : securityMessage));
-}
-document.querySelector('#register-key').addEventListener('click', event => action(event.currentTarget, async () => {
-  checked(await authClient.passkey.addPasskey({name: 'Admin security key / passkey'}));
-  await refreshAccess();
-}));
 document.querySelector('#enable-authenticator').addEventListener('click', event => action(event.currentTarget, async () => {
+  const button = event.currentTarget;
+  securityMessage.textContent = 'Preparing your setup code…';
   const data = checked(await authClient.twoFactor.enable({method: 'totp'}));
   const uri = new URL(data.totpURI);
   document.querySelector('#totp-secret').textContent = uri.searchParams.get('secret');
   document.querySelector('#totp-qr').src = await QRCode.toDataURL(data.totpURI);
   document.querySelector('#totp-enrollment').hidden = false;
   document.querySelector('#totp-form').hidden = false;
+  button.hidden = true;
+  document.querySelector('#totp-form input').focus();
   securityMessage.textContent = 'Scan this QR code with Google Authenticator, then enter its six-digit code. Keep the setup key private.';
 }));
 document.querySelector('#totp-form').addEventListener('submit', event => {
@@ -121,6 +108,7 @@ document.querySelector('#totp-form').addEventListener('submit', event => {
   const form = event.currentTarget;
   action(form.querySelector('button'), async () => {
     const code = form.elements.namedItem('code').value.trim();
+    securityMessage.textContent = 'Checking your code…';
     checked(await authClient.twoFactor.verifyTotp({code, trustDevice: false}));
     form.reset();
     document.querySelector('#totp-enrollment').hidden = true;

@@ -68,7 +68,7 @@ try {
   await page.waitForFunction(() => document.body.dataset.authState === 'error');
   assert.match(await page.locator('#login-status').textContent(), /setup is incomplete/);
   assert.equal(await page.locator('#google-login').isDisabled(), true);
-  assert.equal(await page.locator('#passkey-login').isDisabled(), true);
+  assert.equal(await page.locator('#passkey-login').count(), 0);
   assert.equal(await page.locator('.workspace aside').isVisible(), false);
   await page.locator('#retry-login').click();
   await page.waitForFunction(() => document.body.dataset.authState === 'error' && !document.querySelector('#retry-login').disabled);
@@ -82,17 +82,9 @@ try {
   assert.equal(await staticPage.locator('.workspace aside').isVisible(), false);
   await noScript.close();
   await page.context().addCookies([{name: context.authCookies.sessionToken.name, value: signed.split(';')[0].split('=').slice(1).join('='), domain: 'admin.localhost', path: '/'}]);
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('WebAuthn.enable');
-  await cdp.send('WebAuthn.addVirtualAuthenticator', {options: {protocol: 'ctap2', transport: 'usb', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true}});
   await page.goto(origin + '/admin/');
-  await page.locator('#register-key').waitFor({state: 'visible'});
+  await page.locator('#enable-authenticator').waitFor();
   assert.equal(await page.locator('.admin-grid').isVisible(), false);
-  await page.locator('#register-key').click();
-  await page.locator('#enable-authenticator').waitFor({state: 'visible', timeout: 15000});
-  const current = await page.evaluate(async () => (await fetch('/api/session')).json());
-  assert.equal(current.verified, true);
-  assert.equal(current.passkeys, 1);
   await page.locator('#enable-authenticator').click();
   await page.locator('#totp-qr').waitFor({state: 'visible'});
   const setupKey = await page.locator('#totp-secret').textContent();
@@ -104,10 +96,6 @@ try {
   await page.locator('#sign-out').click();
   await page.locator('#google-login').waitFor({state: 'visible'});
   assert.equal(await page.locator('.admin-grid').isVisible(), false);
-  await page.locator('#passkey-login').click();
-  await page.locator('.admin-grid').waitFor({state: 'visible', timeout: 15000});
-  await page.locator('#sign-out').click();
-  await page.locator('#google-login').waitFor({state: 'visible'});
   const googleSession = await context.internalAdapter.createSession(user.id);
   const googleCookie = await serializeSignedCookie(context.authCookies.sessionToken.name, googleSession.token, secret, {path: '/'});
   await page.context().addCookies([{name: context.authCookies.sessionToken.name, value: googleCookie.split(';')[0].split('=').slice(1).join('='), domain: 'admin.localhost', path: '/'}]);
@@ -118,7 +106,7 @@ try {
   await page.locator('input[name="code"]').fill(backupCode);
   await page.locator('#totp-form button').click();
   await page.locator('.admin-grid').waitFor({state: 'visible'});
-  console.log('PASS: real WebAuthn registration/sign-in, Authenticator enrollment and backup login, editor access, and sign-out in Chromium (virtual FIDO2 security key). Google OAuth identity is seeded in the isolated test database.');
+  console.log('PASS: Authenticator enrollment and returning login, editor access, and sign-out in Chromium. Google OAuth identity is seeded in the isolated test database.');
 } finally {
   await browser?.close();
   server.closeAllConnections();
