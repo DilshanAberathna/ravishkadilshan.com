@@ -20,7 +20,7 @@ The publishing server binds to loopback and checks the request origin. It is a l
 
 ## Administrator authentication
 
-See [ADMIN-AUTH.md](ADMIN-AUTH.md) for the single Gmail administrator, security-key/passkey sign-in, and Google Authenticator backup. The old admin-key login has been replaced.
+See [ADMIN-AUTH.md](ADMIN-AUTH.md) for the single Gmail administrator, Google sign-in, and Google Authenticator verification. The old admin-key login has been replaced.
 
 ## Vercel hosting
 

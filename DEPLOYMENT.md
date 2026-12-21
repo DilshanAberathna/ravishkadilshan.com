@@ -8,7 +8,7 @@ The static portfolio and `/admin/` editor are built into `public/`. Vercel serve
 2. In Neon, select organization `org-square-truth-38595037`, project `jolly-mode-68695802`, and branch `br-shy-hill-bi0dia9g`. Confirm its name and contents before changing it. Apply the version-controlled `schema.sql` to that branch using the SQL editor or a direct connection. It creates a new table and index; it does not replace existing tables. Test the migration on an isolated Neon branch first if this branch already contains production data.
 3. Add the branch's pooled connection string as Vercel's secret `DATABASE_URL`. Use the same branch for the schema and connection string. Use a separate database branch for preview deployments that may change content.
 4. Create a **private** Vercel Blob store, connect it to this Vercel project, and confirm it supplies `BLOB_READ_WRITE_TOKEN`. Preview deployments should use a separate store where possible.
-5. Follow [ADMIN-AUTH.md](ADMIN-AUTH.md) to apply the separate authentication schema and configure Google OAuth, passkeys, and Google Authenticator. Only `ravishkaoffc@gmail.com` is authorized. Set its documented authentication environment variables before deployment.
+5. Follow [ADMIN-AUTH.md](ADMIN-AUTH.md) to apply the separate authentication schema and configure Google OAuth and Google Authenticator. Only `ravishkaoffc@gmail.com` is authorized. Set its documented authentication environment variables before deployment.
 6. Set the variables for the deployment environment being tested and redeploy. Environment changes do not update an existing deployment.
 
 The current Neon connection was incorrectly scoped to the branch ID as though it were a project ID. Reconnect it with the project ID above before using the integration to apply the schema. No schema was applied by this change.
@@ -16,7 +16,7 @@ The current Neon connection was incorrectly scoped to the branch ID as though it
 ## Verify before switching DNS
 
 - Open the Vercel deployment URL: the portfolio loads, and `/api/content` returns a JSON array.
-- Open `/admin/`, sign in with your enrolled security key or Google plus an Authenticator code, publish a test entry, reload the portfolio, edit the entry, and unpublish it.
+- Open `/admin/`, sign in with Google plus an Authenticator code, publish a test entry, reload the portfolio, edit the entry, and unpublish it.
 - Upload an image, a document, and a video larger than 5 MB (up to 50 MB). Publish their entry and check the portrait/download/video. Files go directly to Blob, bypassing Vercel function request-size limits.
 - Sign out, confirm publishing is inaccessible, and confirm an API write without authorization returns 401.
 

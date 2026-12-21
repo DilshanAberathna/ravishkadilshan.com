@@ -65,16 +65,9 @@ test('Google session alone and old admin keys cannot authorize writes', async ()
   await handler({...req(), method: 'POST', body: {action: 'publish', draft: {}}}, response);
   assert.equal(response.statusCode, 403);
 });
-test('initial Google session can request WebAuthn enrollment with user verification required', async () => {
-  const {response, data} = await call('/passkey/generate-register-options');
-  assert.equal(response.status, 200, JSON.stringify(data));
-  assert.equal(data.authenticatorSelection.userVerification, 'required');
-  assert.equal(data.rp.id, 'localhost');
-});
-test('invalid security-key proof never elevates the Google session', async () => {
-  const {response} = await call('/passkey/verify-authentication', {response: {id: 'invalid'}});
-  assert.ok(response.status >= 400);
-  await assert.rejects(authorize(req()), {status: 403});
+test('passkey enrollment and sign-in endpoints are unavailable', async () => {
+  assert.equal((await call('/passkey/generate-register-options')).response.status, 404);
+  assert.equal((await call('/passkey/verify-authentication', {})).response.status, 404);
 });
 test('Authenticator enrollment requires proof of a valid code before it is enabled', async () => {
   const enabled = await call('/two-factor/enable', {method: 'totp'});
@@ -92,20 +85,15 @@ test('Authenticator enrollment requires proof of a valid code before it is enabl
   const current = await auth.api.getSession({headers: new Headers({cookie})});
   assert.equal(current.user.twoFactorEnabled, true);
   assert.ok(current.session.adminMfaAt);
-  // Publishing still requires a security key enrolled as well as the backup.
-  await assert.rejects(authorize(req()), /Finish enrolling/);
+  await authorize(req());
 });
 test('existing-factor configuration cannot be changed by a Google-only session', async () => {
   const weak = await context.internalAdapter.createSession(user.id);
   const weakCookie = await sessionCookie(weak.token);
-  const {response} = await call('/passkey/generate-register-options', undefined, weakCookie);
+  const {response} = await call('/two-factor/enable', {method: 'totp'}, weakCookie);
   assert.equal(response.status, 403);
 });
 test('enrolled owner with a verified session can write, but not from another origin', async () => {
-  await context.adapter.create({model: 'passkey', data: {
-    name: 'Test fixture', userId: user.id, publicKey: 'fixture-not-used-for-verification',
-    credentialID: 'fixture-id', counter: 0, deviceType: 'singleDevice', backedUp: false, createdAt: new Date(),
-  }});
   await authorize(req());
   await assert.rejects(authorize({headers: {cookie, origin: 'https://attacker.example'}}), {status: 403});
 });
