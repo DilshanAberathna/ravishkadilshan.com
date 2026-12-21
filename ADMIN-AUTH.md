@@ -1,6 +1,6 @@
 # Single-administrator authentication
 
-Only **ravishkaoffc@gmail.com**, verified by Google, may administer this site. Public portfolio pages, published content, and published media remain public. Publishing and uploads require Google sign-in and a verified Google Authenticator code.
+Only **ravishkaoffc@gmail.com**, verified by Google, may administer this site. Public portfolio pages, published content, and published media remain public. Sign in with a registered FIDO2 security key or passkey. Google sign-in plus an Authenticator code provides backup access.
 
 This replaces the old admin-key login. `PORTFOLIO_ADMIN_TOKEN` no longer grants access.
 
@@ -35,9 +35,11 @@ This replaces the old admin-key login. `PORTFOLIO_ADMIN_TOKEN` no longer grants 
 3. Select **Set up Google Authenticator**. Scan the QR code in Google Authenticator or enter the setup key manually. Save a private backup of the setup key for recovery.
 4. Enter the six-digit code and select **Verify code** to open the editor.
 
+5. Select **Add a FIDO2 security key or passkey** in the workspace. Follow the device prompt to register a discoverable credential with user verification.
+
 ## Later sign-ins
 
-Choose **Continue with Google** and enter the current code from the same Authenticator entry. A session lasts up to eight hours. Sign out to end it sooner. Existing Authenticator enrollments continue to work after upgrading. Sign in again after the update.
+Choose **Sign in with security key or passkey**. Your device verifies you locally. If the key is unavailable, choose **Continue with Google** and enter the current code from your Authenticator entry. A session lasts up to eight hours. Sign out to end it sooner. Existing Authenticator enrollments continue to work after upgrading. Sign in again after the update.
 
 ## Cloudflare
 
