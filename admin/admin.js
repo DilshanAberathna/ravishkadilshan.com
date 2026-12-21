@@ -117,7 +117,7 @@ mediaInput.addEventListener('change', async () => {
           const id = crypto.randomUUID() + '.' + extension;
           const {upload} = await import('@vercel/blob/client');
           const blob = await upload(id, file, {
-            access: 'public', handleUploadUrl: '/api/media', headers: authHeaders(),
+            access: 'private', handleUploadUrl: '/api/media', headers: authHeaders(),
             contentType: mediaTypes[extension], multipart: file.size > 5 * 1024 * 1024,
           });
           attachment = {id: blob.pathname, name: file.name};

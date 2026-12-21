@@ -8,7 +8,7 @@ import {validateEntry} from '../lib/validation.js';
 import session from '../api/session.js';
 import contentHandler from '../api/content.js';
 import mediaHandler from '../api/media.js';
-import fileHandler from '../api/file.js';
+import fileHandler, {createFileHandler} from '../api/file.js';
 const db = new PGlite();
 const token = 'test-only-admin-key-with-more-than-32-characters';
 function response() {
@@ -107,4 +107,19 @@ test('unpublished attachments and invalid filenames cannot be resolved', async (
     const res = response(); await fileHandler(request({method: 'GET', query: {id}}), res);
     assert.equal(res.statusCode, 404);
   }
+});
+
+test('private media lookup resolves a published attachment from Postgres', async () => {
+  const id = '00000000-0000-4000-8000-000000000000.mp4';
+  await updateContent('publish', {...entry('video'), media: [{id, name: 'Video.mp4'}]});
+  const handler = createFileHandler({headBlob: async () => ({size: 20})});
+  const res = response();
+  res.end = () => res;
+  await handler(request({method: 'HEAD', query: {id}}), res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.headers['Content-Type'], 'video/mp4');
+  await updateContent('unpublish', entry('video'));
+  const missing = response();
+  await handler(request({method: 'HEAD', query: {id}}), missing);
+  assert.equal(missing.statusCode, 404);
 });
