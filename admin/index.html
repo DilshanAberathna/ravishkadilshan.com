@@ -4,15 +4,21 @@
   <script src="../theme.js?v=theme-label-fix"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body:not([data-auth-state="ready"]) .workspace aside,
+    body:not([data-auth-state="ready"]) .admin-heading,
+    body:not([data-auth-state="ready"]) .admin-top > .eyebrow,
+    body:not([data-auth-state="ready"]) .admin-top .badge { display: none; }
+  </style>
   <title>RD. | Portfolio Admin</title>
   <link rel="stylesheet" href="../style.css?v=preloader-2">
-  <link rel="stylesheet" href="admin.css?v=studio-interactions-1">
-  <script type="module" src="admin.js?v=studio-interactions-1"></script>
+  <link rel="stylesheet" href="/admin/admin.css?v=studio-interactions-1">
+  <script type="module" src="/admin/admin.js?v=studio-interactions-1"></script>
 </head>
 <body data-auth-state="loading">
   <div class="workspace">
     <aside>
-      <a class="logo" href="./" aria-label="Admin home">RD<span>.</span></a>
+      <a class="logo" href="/admin/" aria-label="Admin home">RD<span>.</span></a>
       <p class="eyebrow">PORTFOLIO STUDIO</p>
       <nav class="admin-nav" aria-label="Content sections">
         <a href="#profile">Profile</a>

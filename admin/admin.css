@@ -46,10 +46,6 @@
 
 /* Keep the workspace out of the login flow, including before JavaScript loads. */
 body:not([data-auth-state="ready"]) .workspace { grid-template-columns: 1fr; }
-body:not([data-auth-state="ready"]) .workspace aside,
-body:not([data-auth-state="ready"]) .admin-heading,
-body:not([data-auth-state="ready"]) .admin-top > .eyebrow,
-body:not([data-auth-state="ready"]) .admin-top .badge { display: none; }
 body:not([data-auth-state="ready"]) .workspace main {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
   place-content: center; min-height: 100svh; padding: 88px 24px 44px;
