@@ -1,3 +1,42 @@
+import {mediaTypes, mediaLimit} from '../lib/validation.js';
+let adminToken = '';
+const localServer = ['127.0.0.1', 'localhost'].includes(location.hostname);
+const loginPanel = document.querySelector('#login-panel');
+const workspace = document.querySelector('.admin-grid');
+const logout = document.querySelector('#sign-out');
+function authHeaders() { return adminToken ? {Authorization: 'Bearer ' + adminToken} : {}; }
+function lockEditor() {
+  adminToken = '';
+  workspace.hidden = true;
+  loginPanel.hidden = false;
+  logout.hidden = true;
+}
+document.querySelector('#sign-in').addEventListener('submit', async event => {
+  event.preventDefault();
+  const input = event.currentTarget.elements.namedItem('token');
+  const token = input.value;
+  input.value = '';
+  const message = document.querySelector('#login-status');
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  try {
+    const response = await fetch('/api/session', {method: 'POST', headers: {Authorization: 'Bearer ' + token}});
+    if (!response.ok) throw new Error();
+    adminToken = token;
+    loginPanel.hidden = true;
+    workspace.hidden = false;
+    logout.hidden = false;
+    message.textContent = '';
+    await loadPublished();
+  } catch { message.textContent = 'Could not sign in. Check your admin key and deployment settings.'; }
+  finally { button.disabled = false; }
+});
+logout.addEventListener('click', lockEditor);
+if (localServer) {
+  workspace.hidden = false;
+  loginPanel.hidden = true;
+  logout.hidden = true;
+}
 const sections = {
   sections: ['Custom sections', 'Section name (also used in navigation)', 'Section content', 'Optional link URL'],
   profile: ['Profile', 'Name', 'Bio', 'Profile URL'],
@@ -65,13 +104,24 @@ mediaInput.addEventListener('change', async () => {
     for (const file of files) {
       if (revision !== editorRevision) break;
       try {
-        const response = await fetch('../api/media?name=' + encodeURIComponent(file.name), {
-          method: 'POST',
-          headers: {'Content-Type': 'application/octet-stream'},
-          body: file,
-        });
-        if (!response.ok) throw new Error('Upload failed');
-        const attachment = await response.json();
+        let attachment;
+        if (localServer) {
+          const response = await fetch('../api/media?name=' + encodeURIComponent(file.name), {
+            method: 'POST', headers: {'Content-Type': 'application/octet-stream'}, body: file,
+          });
+          if (!response.ok) throw new Error('Upload failed');
+          attachment = await response.json();
+        } else {
+          const extension = file.name.split('.').pop().toLowerCase();
+          if (!mediaTypes[extension] || !file.size || file.size > mediaLimit) throw new Error('Invalid file');
+          const id = crypto.randomUUID() + '.' + extension;
+          const {upload} = await import('@vercel/blob/client');
+          const blob = await upload(id, file, {
+            access: 'public', handleUploadUrl: '/api/media', headers: authHeaders(),
+            contentType: mediaTypes[extension], multipart: file.size > 5 * 1024 * 1024,
+          });
+          attachment = {id: blob.pathname, name: file.name};
+        }
         if (revision === editorRevision) media.push(attachment);
       } catch {
         failed++;
@@ -160,9 +210,10 @@ function sectionEntries() {
 async function updatePublication(action, draft) {
   const response = await fetch('../api/content', {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
+    headers: {'Content-Type': 'application/json', ...authHeaders()},
     body: JSON.stringify({action, draft}),
   });
+  if (response.status === 401) lockEditor();
   if (!response.ok) throw new Error('Publishing request failed.');
   published = await response.json();
 }
@@ -203,7 +254,7 @@ editor.addEventListener('submit', async event => {
           status.textContent = 'Published to your portfolio.';
         } else renderEntries();
       } catch {
-        if (activeId === draft.id) status.textContent = 'Draft saved. Publishing failed. Use the local portfolio server and an HTTP or HTTPS link.';
+        if (activeId === draft.id) status.textContent = 'Draft saved. Publishing failed. Check your sign-in, links, and deployment settings.';
       } finally {
         button.disabled = false;
       }
@@ -239,11 +290,13 @@ unpublish.addEventListener('click', async () => {
   }
 });
 window.addEventListener('hashchange', openSection);
-fetch('../api/content', {cache: 'no-store'})
-  .then(response => {
+async function loadPublished() {
+  try {
+    const response = await fetch('../api/content', {cache: 'no-store'});
     if (!response.ok) throw new Error();
-    return response.json();
-  })
-  .then(content => { published = content; openSection(); })
-  .catch(() => { status.textContent = 'Publishing requires the local portfolio server.'; });
+    published = await response.json();
+    openSection();
+  } catch { status.textContent = 'Published content is unavailable. Check the server or database setup.'; }
+}
+loadPublished();
 openSection();
