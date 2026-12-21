@@ -65,9 +65,10 @@ test('Google session alone and old admin keys cannot authorize writes', async ()
   await handler({...req(), method: 'POST', body: {action: 'publish', draft: {}}}, response);
   assert.equal(response.statusCode, 403);
 });
-test('passkey enrollment and sign-in endpoints are unavailable', async () => {
-  assert.equal((await call('/passkey/generate-register-options')).response.status, 404);
-  assert.equal((await call('/passkey/verify-authentication', {})).response.status, 404);
+test('an unverified Google session cannot add a key', async () => {
+  assert.equal((await call('/passkey/generate-register-options')).response.status, 403);
+  assert.ok((await call('/passkey/verify-authentication', {})).response.status >= 400);
+  await assert.rejects(authorize(req()), {status: 403});
 });
 test('Authenticator enrollment requires proof of a valid code before it is enabled', async () => {
   const enabled = await call('/two-factor/enable', {method: 'totp'});

@@ -12,8 +12,8 @@
   </style>
   <title>RD. | Portfolio Admin</title>
   <link rel="stylesheet" href="../style.css?v=preloader-2">
-  <link rel="stylesheet" href="/admin/admin.css?v=studio-interactions-1">
-  <script type="module" src="/admin/admin.js?v=studio-interactions-1"></script>
+  <link rel="stylesheet" href="/admin/admin.css?v=primary-fido2-1">
+  <script type="module" src="/admin/admin.js?v=primary-fido2-1"></script>
 </head>
 <body data-auth-state="loading">
   <div class="workspace">
@@ -38,6 +38,8 @@
     <main>
       <header class="admin-top"><span class="eyebrow">CONTENT WORKSPACE</span><div class="admin-top-actions"><span class="badge">PORTFOLIO ADMIN</span><button id="sign-out" type="button" hidden>Sign out</button><button class="theme-toggle" type="button" aria-pressed="false">Dark mode</button></div></header>
       <div class="admin-heading">
+        <button id="register-key" type="button" hidden>Add a FIDO2 security key or passkey</button>
+        <p id="key-status" role="status"></p>
         <p class="eyebrow">PORTFOLIO / ADMIN</p>
         <h1>Manage content<span>.</span></h1>
         <p>Save drafts in this browser, then publish entries to your portfolio.</p>
@@ -47,9 +49,10 @@
         <p class="eyebrow">PORTFOLIO STUDIO</p>
         <div class="auth-emblem" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="14" width="18" height="14" rx="3"/><path d="M11 14V9a5 5 0 0 1 10 0v5M16 20v3"/></svg></div>
         <h2 id="login-title">Your workspace<br>starts here<span>.</span></h2>
-        <p class="auth-description">Sign in with your Google account, then enter a code from Google Authenticator.</p>
+        <p class="auth-description">Use your registered FIDO2 security key or passkey. For first-time setup or backup access, continue with Google.</p>
         <div class="auth-buttons">
-          <button class="primary" id="google-login" type="button" disabled><span class="auth-button-symbol" aria-hidden="true">G</span><span>Continue with Google</span><svg class="auth-forward" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 18 18 6M6 6h12v12"/></svg></button>
+          <button class="primary" id="passkey-login" type="button" disabled>Sign in with security key or passkey</button>
+          <button id="google-login" type="button" disabled><span class="auth-button-symbol" aria-hidden="true">G</span><span>Continue with Google</span><svg class="auth-forward" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 18 18 6M6 6h12v12"/></svg></button>
         </div>
         <noscript><p>Enable JavaScript to sign in to your workspace.</p></noscript>
         <p id="login-status" role="status" aria-live="polite">Checking sign-in availability…</p>

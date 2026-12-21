@@ -73,7 +73,7 @@ try {
   await page.waitForFunction(() => document.body.dataset.authState === 'error');
   assert.match(await page.locator('#login-status').textContent(), /setup is incomplete/);
   assert.equal(await page.locator('#google-login').isDisabled(), true);
-  assert.equal(await page.locator('#passkey-login').count(), 0);
+  assert.equal(await page.locator('#passkey-login').isDisabled(), true);
   assert.equal(await page.locator('.workspace aside').isVisible(), false);
   await page.locator('#retry-login').click();
   await page.waitForFunction(() => document.body.dataset.authState === 'error' && !document.querySelector('#retry-login').disabled);
@@ -107,6 +107,14 @@ try {
   await page.locator('#draft-preview summary').click();
   await page.locator('#editor [name=title]').fill('Preview this draft');
   assert.equal(await page.locator('#draft-preview h3').textContent(), 'Preview this draft');
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  await cdp.send('WebAuthn.addVirtualAuthenticator', {options: {protocol: 'ctap2', transport: 'usb', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true}});
+  await page.locator('#register-key').click();
+  await page.getByText('Key registered. Use it the next time you sign in.').waitFor();
+  await page.locator('#sign-out').click();
+  await page.locator('#passkey-login').click();
+  await page.locator('.admin-grid').waitFor({state: 'visible'});
   await page.locator('#sign-out').click();
   await page.locator('#google-login').waitFor({state: 'visible'});
   assert.equal(await page.locator('.admin-grid').isVisible(), false);
@@ -120,7 +128,7 @@ try {
   await page.locator('input[name="code"]').fill(backupCode);
   await page.locator('#totp-form button').click();
   await page.locator('.admin-grid').waitFor({state: 'visible'});
-  console.log('PASS: Authenticator enrollment and returning login, editor access, and sign-out in Chromium. Google OAuth identity is seeded in the isolated test database.');
+  console.log('PASS: FIDO2 registration and sign-in, Authenticator enrollment and backup login, editor access, and sign-out in Chromium. Google OAuth identity is seeded in the isolated test database.');
 } finally {
   await browser?.close();
   server.closeAllConnections();

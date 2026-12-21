@@ -16,7 +16,7 @@ The current Neon connection was incorrectly scoped to the branch ID as though it
 ## Verify before switching DNS
 
 - Open the Vercel deployment URL: the portfolio loads, and `/api/content` returns a JSON array.
-- Open `/admin/`, sign in with Google plus an Authenticator code, publish a test entry, reload the portfolio, edit the entry, and unpublish it.
+- Open `/admin/`, sign in with your registered security key or with Google plus an Authenticator code, publish a test entry, reload the portfolio, edit the entry, and unpublish it.
 - Upload an image, a document, and a video larger than 5 MB (up to 50 MB). Publish their entry and check the portrait/download/video. Files go directly to Blob, bypassing Vercel function request-size limits.
 - Sign out, confirm publishing is inaccessible, and confirm an API write without authorization returns 401.
 

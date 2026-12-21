@@ -1,8 +1,9 @@
 import {mediaTypes, mediaLimit} from '../lib/validation.js';
 import {createAuthClient} from 'better-auth/client';
 import {twoFactorClient} from 'better-auth/client/plugins';
+import {passkeyClient} from '@better-auth/passkey/client';
 import QRCode from 'qrcode';
-const authClient = createAuthClient({plugins: [twoFactorClient()]});
+const authClient = createAuthClient({plugins: [passkeyClient(), twoFactorClient()]});
 const localServer = ['127.0.0.1', 'localhost'].includes(location.hostname);
 const loginPanel = document.querySelector('#login-panel');
 const workspace = document.querySelector('.admin-grid');
@@ -36,6 +37,7 @@ const retryLogin = document.querySelector('#retry-login');
 function availability(ready) {
   authAvailable = ready;
   loginPanel.querySelector('#google-login').disabled = !ready;
+  loginPanel.querySelector('#passkey-login').disabled = !ready || !window.PublicKeyCredential;
 }
 function lockEditor() {
   document.body.dataset.authState = 'signed-out';
@@ -71,6 +73,7 @@ async function refreshAccess() {
     logout.hidden = !access.authenticated;
     const ready = access.verified && access.authenticator;
     workspace.hidden = !ready;
+    document.querySelector('#register-key').hidden = !ready || !window.PublicKeyCredential;
     securityPanel.hidden = !access.authenticated || ready;
     document.body.dataset.authState = ready ? 'ready' : access.authenticated ? 'verify' : 'signed-out';
     document.querySelector('#enable-authenticator').hidden = access.authenticator;
@@ -96,7 +99,7 @@ async function action(button, callback, message = securityMessage) {
   finally {
     button.removeAttribute('aria-busy');
     if (button === verifyButton) updateCodeProgress();
-    else button.disabled = button.matches('#google-login') && !authAvailable;
+    else button.disabled = button.matches('#google-login, #passkey-login') && !authAvailable;
   }
 }
 retryLogin.addEventListener('click', () => action(retryLogin, refreshAccess, loginMessage));
@@ -110,6 +113,18 @@ function checked(result) {
   }
   return result.data;
 }
+document.querySelector('#passkey-login').addEventListener('click', event => action(event.currentTarget, async () => {
+  loginMessage.textContent = 'Follow the prompt on your device or security key.';
+  const result = await authClient.signIn.passkey();
+  if (result.error) throw new Error('Security key sign-in did not finish. Try again or continue with Google.');
+  await refreshAccess();
+}, loginMessage));
+const keyStatus = document.querySelector('#key-status');
+document.querySelector('#register-key').addEventListener('click', event => action(event.currentTarget, async () => {
+  keyStatus.textContent = 'Follow the registration prompt on your device.';
+  checked(await authClient.passkey.addPasskey({name: 'Portfolio admin'}));
+  keyStatus.textContent = 'Key registered. Use it the next time you sign in.';
+}, keyStatus));
 document.querySelector('#google-login').addEventListener('click', event => action(event.currentTarget, async () => {
   loginMessage.textContent = 'Opening Google sign-in…';
   checked(await authClient.signIn.social({provider: 'google', callbackURL: '/admin/'}));
