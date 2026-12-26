@@ -5,12 +5,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1b1726">
-  <meta name="description" content="Ravishka Dilshan, cybersecurity student. Portfolio, security projects, and technical writing.">
-  <title>Ravishka Dilshan — Cybersecurity Portfolio</title>
+  <meta name="description" content="Rawishka Dilshan, SOC analyst in Colombo, Sri Lanka. Portfolio, security projects, and technical writing.">
+  <title>Rawishka Dilshan — Cybersecurity Portfolio</title>
   <link rel="preload" href="assets/fonts/bodoni-moda.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=signal-atlas-1">
-  <script defer src="app.js?v=signal-atlas-1"></script>
-  <script defer src="published.js?v=signal-atlas-1"></script>
+  <link rel="stylesheet" href="style.css?v=security-notebook-1">
+  <script defer src="app.js?v=security-notebook-1"></script>
+  <script defer src="published.js?v=security-notebook-1"></script>
 </head>
 <body class="is-preloading">
   <div id="preloader" aria-hidden="true">
@@ -22,7 +22,7 @@
   </div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="logo" href="#home" aria-label="Ravishka Dilshan home">RD<span>.</span></a>
+    <a class="logo" href="#home" aria-label="Rawishka Dilshan home">RD<span>.</span></a>
     <nav aria-label="Main navigation">
       <a href="#about">About</a><a href="#career">Work</a><a href="#background">Education</a><a href="#practice">Achievements</a><a href="#work">Projects</a><a href="#toolkit">Skills</a><a href="#writing">Blogs</a><a href="#writeups">Writeups</a><a href="#github">GitHub</a><a href="#contact">Contact</a>
     </nav>
@@ -47,34 +47,41 @@
       </g>
     </svg>
     <section class="hero" id="home" aria-labelledby="name">
-      <div class="hero-meta"><span>SIGNAL ATLAS</span><span>PERSONAL PORTFOLIO</span></div>
+      <div class="hero-meta"><span>SECURITY FIELD NOTES</span><span>COLOMBO / SRI LANKA</span></div>
       <div class="hero-layout">
         <div class="hero-copy">
-          <p class="eyebrow student-role">CYBERSECURITY STUDENT</p>
-          <h1 id="name">Ravishka<br><em>Dilshan</em><span>.</span></h1>
-          <p class="hero-description">I’m studying how networks and systems work, how they fail, and what it takes to protect them.</p>
+          <p class="eyebrow student-role">SOC ANALYST · NETWORK FORENSICS</p>
+          <h1 id="name">Rawishka<br><em>Dilshan</em><span>.</span></h1>
+          <p class="hero-description">I study the trail a request leaves behind. My work spans network traffic analysis, threat detection, and the tools that help an analyst explain what happened.</p>
           <div class="actions">
-            <a class="primary" href="#work">View my projects <span aria-hidden="true">↓</span></a>
-            <a class="text-link" href="https://www.linkedin.com/in/ravishkadilshan">LinkedIn ↗</a>
+            <a class="primary" href="#work">Explore security projects <span aria-hidden="true">↓</span></a>
+            <a class="text-link" href="https://www.linkedin.com/in/rawishka-dilshan">LinkedIn ↗</a>
             <span class="text-link is-pending" id="hero-resume" aria-disabled="true" title="Résumé not uploaded yet">Résumé — coming soon</span>
           </div>
         </div>
         <figure class="cyber-map portrait-hero">
           <div class="portrait-stage">
             <canvas class="signal-contours" aria-hidden="true"></canvas>
-            <img id="hero-portrait" src="assets/ravishka-portrait.jpg" alt="Portrait of Ravishka Dilshan" width="981" height="1280" fetchpriority="high">
+            <img id="hero-portrait" src="assets/ravishka-portrait.jpg" alt="Portrait of Rawishka Dilshan" width="981" height="1280" fetchpriority="high">
           </div>
-          <figcaption><span id="portrait-caption">RAVISHKA DILSHAN</span><span>SIGNAL STUDY</span></figcaption>
+          <figcaption><span id="portrait-caption">RAWISHKA DILSHAN</span><span>SIGNAL STUDY</span></figcaption>
         </figure>
       </div>
-      <a class="hero-next" href="#about">Explore portfolio <span aria-hidden="true">↓</span></a>
+      <div class="packet-study" aria-labelledby="packet-heading">
+        <div class="packet-heading"><h2 id="packet-heading">Inside an HTTP request</h2><span>Illustrative trace</span></div>
+        <div class="packet-fields">
+          <details name="packet"><summary><small>Destination IP</small><code>192.0.2.24</code></summary><p>The network address the packet is headed to. This example uses an address reserved for documentation.</p></details>
+          <details name="packet"><summary><small>Request line</small><code>GET /notes HTTP/1.1</code></summary><p>The client asks the server for the resource at <code>/notes</code>. The method, path, and protocol version appear together.</p></details>
+          <details name="packet"><summary><small>Host header</small><code>lab.example</code></summary><p>The host identifies the site the client wants. Several sites can share one destination IP address.</p></details>
+        </div>
+      </div>
     </section>
 
     <section class="section about" id="about" aria-labelledby="about-title">
       <div class="section-top"><p class="eyebrow">01 / ABOUT</p></div>
       <div class="about-grid">
-        <div><h2 id="about-title">About me<span>.</span></h2><p class="about-intro">I’m Ravishka, a cybersecurity student. I’m interested in how everyday systems behave and how careful observation helps make them safer.</p></div>
-        <div class="focus"><h3>Areas of interest</h3><ul><li><span>01</span> Network fundamentals</li><li><span>02</span> Defensive security</li><li><span>03</span> Technical documentation</li></ul></div>
+        <div><h2 id="about-title">About me<span>.</span></h2><p class="about-intro">I’m a SOC analyst based in Colombo, Sri Lanka. My focus is security operations: reading network traffic, investigating alerts, and documenting the evidence behind a finding. I’m currently learning threat hunting and malware analysis.</p></div>
+        <div class="focus"><h3>Areas of interest</h3><ul><li><span>01</span> Network forensics</li><li><span>02</span> Defensive security</li><li><span>03</span> Threat detection and response</li></ul></div>
       </div>
       <div class="lock-panel">
         <svg class="lock-symbol" viewBox="-60 -80 120 160" aria-hidden="true" focusable="false">
@@ -94,8 +101,8 @@
         <div class="section-title"><h2 id="career-title">Work<span>.</span></h2></div>
       </header>
       <dl class="portfolio-rows">
-        <div><dt>Current focus</dt><dd>Full-time cybersecurity studies, with practical lab work and independent research alongside.</dd></div>
-        <div><dt>Professional experience</dt><dd>Internships, employment, and freelance security or development work will appear here once available.</dd></div>
+        <div><dt>Current focus</dt><dd>Threat detection, incident response, and network forensics.</dd></div>
+        <div><dt>Professional experience</dt><dd>See my professional profile on <a href="https://www.linkedin.com/in/rawishka-dilshan">LinkedIn ↗</a>.</dd></div>
       </dl>
     </section>
 
@@ -141,14 +148,14 @@
         <button data-filter="defense" aria-pressed="false">Defense</button>
       </div>
       <div class="project-grid">
-        <button class="project" data-category="networking" data-project="0">
+        <a class="project" data-category="networking" href="https://github.com/DilshanAberathna/Simple_Network_Sniffer">
           <span class="project-art traffic" aria-hidden="true"><span>01 / TRAFFIC ANALYSIS</span><svg viewBox="0 0 480 155"><path d="M0 112h480M0 73h480M0 34h480" stroke="#647666" stroke-opacity=".4"/><path class="project-signal" pathLength="1" d="M0 110h55l22-30 28 20 37-58 29 50 38-21 30 40 41-34 27 14 35-54 34 47 39-22 29 39h36" fill="none" stroke="#d4e6ba" stroke-width="2"/></svg></span>
-          <span class="project-info"><span><span class="eyebrow">NETWORKING · SAMPLE PROJECT</span><strong>Network Traffic Analysis</strong><span class="description">Tracing packet flows and explaining what the capture reveals.</span></span><span class="round-arrow" aria-hidden="true">↗</span></span>
-        </button>
-        <button class="project" data-category="defense" data-project="1">
-          <span class="project-art evidence" aria-hidden="true"><span>02 / EVENT TIMELINE</span><svg viewBox="0 0 480 155"><path class="project-signal" pathLength="1" d="M38 76h404M96 76V38m99 38v36m92-36V38m96 38v36" stroke="#a88769" stroke-width="2"/><g class="project-events" fill="#c2a58a"><circle cx="96" cy="76" r="6"/><circle cx="195" cy="76" r="6"/><circle cx="287" cy="76" r="6"/><circle cx="383" cy="76" r="6"/></g><circle cx="287" cy="76" r="19" fill="none" stroke="#c2a58a" stroke-dasharray="2 4"/></svg></span>
-          <span class="project-info"><span><span class="eyebrow">DEFENSE · SAMPLE PROJECT</span><strong>Security Event Investigation</strong><span class="description">Putting events in sequence to see what the evidence supports.</span></span><span class="round-arrow" aria-hidden="true">↗</span></span>
-        </button>
+          <span class="project-info"><span><span class="eyebrow">NETWORK ANALYSIS · PYTHON / SCAPY</span><strong>HTTP Traffic Sniffer</strong><span class="description">Inspect the destination, host, and requested path in plaintext HTTP traffic.</span></span><span class="round-arrow" aria-hidden="true">↗</span></span>
+        </a>
+        <a class="project" data-category="defense" href="https://github.com/DilshanAberathna/ravishkadilshan.com/blob/main/ADMIN-AUTH.md">
+          <span class="project-art evidence" aria-hidden="true"><span>02 / IDENTITY & ACCESS</span><svg viewBox="0 0 480 155"><path class="project-signal" pathLength="1" d="M38 76h404M96 76V38m99 38v36m92-36V38m96 38v36" stroke="#a88769" stroke-width="2"/><g class="project-events" fill="#c2a58a"><circle cx="96" cy="76" r="6"/><circle cx="195" cy="76" r="6"/><circle cx="287" cy="76" r="6"/><circle cx="383" cy="76" r="6"/></g><circle cx="287" cy="76" r="19" fill="none" stroke="#c2a58a" stroke-dasharray="2 4"/></svg></span>
+          <span class="project-info"><span><span class="eyebrow">IDENTITY · WEBAUTHN / FIDO2</span><strong>Passkey-protected publishing</strong><span class="description">How this portfolio separates public reading from authenticated publishing.</span></span><span class="round-arrow" aria-hidden="true">↗</span></span>
+        </a>
       </div>
     </section>
 
@@ -169,7 +176,7 @@
         <div class="section-top"><p class="eyebrow">07 / RESEARCH & FIELD NOTES</p></div>
         <div class="section-title"><h2 id="writing-title">Blogs<span>.</span></h2></div>
       </header>
-      <button class="writing-entry" data-project="2"><span class="eyebrow">SAMPLE BLOG POST</span><span><strong>Behind the investigation</strong><span class="description">A structure for recording the question, the evidence, and what the findings support.</span></span><span class="round-arrow" aria-hidden="true">↗</span></button>
+      <button class="writing-entry" data-project="0"><span class="eyebrow">SAMPLE BLOG POST</span><span><strong>Behind the investigation</strong><span class="description">A structure for recording the question, the evidence, and what the findings support.</span></span><span class="round-arrow" aria-hidden="true">↗</span></button>
     </section>
 
     <section class="section" id="writeups" aria-labelledby="writeups-title">
@@ -197,7 +204,7 @@
         <div class="section-title"><h2 id="github-title">GitHub<span>.</span></h2></div>
       </header>
       <dl class="portfolio-rows">
-        <div><dt>Repositories</dt><dd>Public repositories and contribution activity.<br><span class="is-pending" id="github-section-link" aria-disabled="true" title="GitHub profile not linked yet">GitHub — pending</span></dd></div>
+        <div><dt>Repositories</dt><dd>Public repositories and contribution activity.<br><a id="github-section-link" href="https://github.com/DilshanAberathna">GitHub ↗</a></dd></div>
       </dl>
     </section>
 
@@ -205,15 +212,15 @@
       <div class="section-top"><p class="eyebrow">10 / CONNECTIONS</p></div>
       <h2 id="contact-title">Let’s connect<span>.</span></h2>
       <p>For cybersecurity opportunities, project discussions, or an introduction.</p>
-      <a class="primary" href="https://www.linkedin.com/in/ravishkadilshan">Connect on LinkedIn <span aria-hidden="true">↗</span></a>
+      <a class="primary" href="https://www.linkedin.com/in/rawishka-dilshan">Connect on LinkedIn <span aria-hidden="true">↗</span></a>
     </section>
   </main>
   <footer>
     <a class="logo" href="#home" aria-label="Back to top">RD<span>.</span></a>
-    <span>RAVISHKA DILSHAN / 2026</span>
+    <span>RAWISHKA DILSHAN / 2026</span>
     <nav class="footer-social" aria-label="Social links">
-      <a href="https://www.linkedin.com/in/ravishkadilshan">LinkedIn</a>
-      <span class="is-pending" id="footer-github" aria-disabled="true" title="GitHub profile not linked yet">GitHub — pending</span>
+      <a href="https://www.linkedin.com/in/rawishka-dilshan">LinkedIn</a>
+      <a id="footer-github" href="https://github.com/DilshanAberathna">GitHub ↗</a>
     </nav>
     <a href="#home">Back to top ↑</a>
   </footer>
