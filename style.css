@@ -52,8 +52,6 @@ nav a:hover, .text-link:hover { color: var(--accent); }
 .menu { display: none; }
 .motion-toggle:disabled { cursor: default; opacity: .65; }
 .hero { background: var(--dark); color: var(--paper); padding: 20px var(--gutter) 58px; position: relative; overflow: hidden; }
-.code-rain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; z-index: 0; }
-.code-rain.is-active { opacity: .22; }
 .hero-meta, .eyebrow, figcaption, .figure-index { font: 500 10px/1.5 var(--mono); letter-spacing: .1em; }
 .hero-meta { position: relative; z-index: 1; display: flex; justify-content: space-between; color: #acb6a6; padding-bottom: 20px; }
 .hero-layout { position: relative; z-index: 1; display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: clamp(25px, 5vw, 84px); min-height: 550px; }
@@ -69,8 +67,6 @@ h1 { font: 600 clamp(66px, 9.6vw, 154px)/.83 var(--display); letter-spacing: -.0
 .cyber-map svg { display: block; width: 100%; }
 .figure-index { position: absolute; top: 14px; left: 15px; z-index: 2; color: var(--accent); }
 figcaption { display: flex; justify-content: space-between; gap: 12px; color: #b1bcaa; padding: 13px 15px; border-top: 1px solid #414c3e; }
-.glyph-sphere { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; touch-action: none; }
-.glyph-sphere:active { cursor: grabbing; }
 #main { position: relative; }
 .scroll-line {
   position: absolute;
@@ -593,3 +589,70 @@ html { scroll-padding-top: calc(var(--header-height, 68px) + 16px); }
   to { transform: translate(-50%, -65%) rotate(var(--direction)) scale(1.55); opacity: 0; }
 }
 [data-motion="off"] .pointer-mist { display: none; }
+
+@font-face { font-family: "Bodoni Moda"; src: url("assets/fonts/bodoni-moda.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: Manrope; src: url("assets/fonts/manrope.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: Inconsolata; src: url("assets/fonts/inconsolata.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+
+body:has(#home) {
+  --paper: #f6f0e8;
+  --ink: #261d2d;
+  --muted: #665967;
+  --line: #cfc1c9;
+  --dark: #1b1726;
+  --accent: #ffc28b;
+  --display: "Bodoni Moda", Georgia, serif;
+  --body: Manrope, Arial, sans-serif;
+  --mono: Inconsolata, monospace;
+  --field: #eae2eb;
+  --signal: #945321;
+}
+[data-theme="dark"] body:has(#home) {
+  --paper: #211c2b;
+  --ink: #faf1e8;
+  --muted: #c8bacc;
+  --line: #514356;
+  --field: #2b2335;
+  --signal: #ffc28b;
+}
+.site-header, footer, .hero, .contact { color: #faf1e8; }
+.site-header { border-color: #514356; gap: clamp(10px, 1.5vw, 26px); }
+.site-header nav { gap: clamp(10px, 1.25vw, 23px); }
+.site-header :is(.theme-toggle, .motion-toggle, .menu) { border-color: #796c81; border-radius: 20px; }
+.logo { font-style: italic; }
+.hero-meta { color: #d7c4db; border-bottom: 1px solid #564658; }
+.hero-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 0; padding-block: clamp(30px, 6vh, 78px); }
+.hero .student-role { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.student-role::before { content: ""; width: 35px; height: 6px; background: repeating-linear-gradient(105deg, var(--accent) 0 2px, transparent 2px 5px); }
+.hero h1 { max-width: 9ch; font-size: clamp(62px, 8.8vw, 152px); line-height: .95; letter-spacing: -.068em; }
+.hero h1 em { font-weight: inherit; }
+.hero-description { color: #ddd0df; font-size: clamp(16px, 1.3vw, 21px); max-width: 34ch; }
+.primary { border-radius: 3px 18px 3px 3px; color: #261d2d; }
+.primary:hover { background: #ffdab7; }
+.portrait-hero { background: transparent; border: 0; width: 100%; max-width: 610px; justify-self: center; }
+.portrait-stage { aspect-ratio: 1.16; background: radial-gradient(ellipse at center, #50334e, transparent 68%); }
+.signal-contours { position: absolute; inset: 0; width: 100%; height: 100%; cursor: ew-resize; touch-action: pan-y; }
+#hero-portrait { inset: 50% auto auto 50%; translate: -50% -50%; width: 40%; height: 54%; border-radius: 50%; border: 1px solid #ba9478; pointer-events: none; background: #17131c; }
+.portrait-hero figcaption { margin-inline: 8%; border-color: #675363; padding-inline: 0; color: #dbc9dd; }
+#main > section { --grid-color: rgb(106 67 117 / 7%); --scan-color: rgb(91 53 98 / 2%); --aurora-color: rgb(165 119 170 / 13%); }
+[data-theme="dark"] #main > section, #main > :is(.hero,.contact) { --grid-color: rgb(213 183 232 / 6%); --scan-color: rgb(205 170 221 / 2%); --aurora-color: rgb(167 103 170 / 18%); }
+.pointer-mist { background: radial-gradient(ellipse, rgb(196 135 191 / 34%), transparent 70%); }
+#main > .section { min-height: auto; padding-block: clamp(60px, 7vw, 118px); }
+#main :is(h2,.section-title h2) { line-height: 1.04; letter-spacing: -.055em; }
+#main h2 span { color: var(--signal); }
+.section-top .eyebrow { font-size: 12px; letter-spacing: .12em; }
+.section-top .eyebrow::before { width: 25px; height: 5px; background: repeating-linear-gradient(105deg, var(--signal) 0 2px, transparent 2px 5px); }
+#main .writing, #main .about { background-color: var(--field); }
+#main .project-art { width: 100%; min-height: 0; background-color: #30243b; color: #f7bd89; }
+#main .project-art.evidence { background-color: #432e30; }
+.project-info { border-top: 3px solid var(--signal); }
+#main .contact { background-color: #271d31; min-height: 60svh; }
+#main .contact h2 span { color: var(--accent); }
+.contact .eyebrow, .contact > p { color: #d8cbdc; }
+@media (max-width: 750px) {
+  .hero-layout { grid-template-columns: 1fr; gap: 26px; padding-block: 16px; }
+  .hero h1 { font-size: clamp(62px, 15vw, 100px); }
+  .hero-copy { padding-top: 16px; }
+  .portrait-hero { max-width: 430px; }
+  .site-header { gap: 8px; }
+}

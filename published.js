@@ -94,10 +94,9 @@ async function showPublishedContent() {
         setText('#portrait-caption', 'PORTRAIT');
       }, {once: true});
       image.addEventListener('error', () => {
-        image.src = 'assets/portrait-placeholder.svg';
-        image.alt = 'Placeholder portrait';
-        image.hidden = true;
-        setText('#portrait-caption', 'PORTRAIT PLACEHOLDER');
+        image.src = 'assets/ravishka-portrait.jpg';
+        image.alt = 'Portrait of Ravishka Dilshan';
+        setText('#portrait-caption', 'RAVISHKA DILSHAN');
       }, {once: true});
       image.src = '/media/' + encodeURIComponent(portrait.id);
     }

@@ -4,14 +4,13 @@
   <script src="theme.js?v=reference-motion-1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171917">
+  <meta name="theme-color" content="#1b1726">
   <meta name="description" content="Ravishka Dilshan, cybersecurity student. Portfolio, security projects, and technical writing.">
   <title>Ravishka Dilshan — Cybersecurity Portfolio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=portfolio-atmosphere-1">
-  <script defer src="app.js?v=portfolio-atmosphere-1"></script>
-  <script defer src="published.js?v=preloader-1"></script>
+  <link rel="preload" href="assets/fonts/bodoni-moda.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css?v=signal-atlas-1">
+  <script defer src="app.js?v=signal-atlas-1"></script>
+  <script defer src="published.js?v=signal-atlas-1"></script>
 </head>
 <body class="is-preloading">
   <div id="preloader" aria-hidden="true">
@@ -48,12 +47,11 @@
       </g>
     </svg>
     <section class="hero" id="home" aria-labelledby="name">
-      <canvas class="code-rain" aria-hidden="true"></canvas>
-      <div class="hero-meta"><span>INDEPENDENT PORTFOLIO</span><span>SECURITY / 2026</span></div>
+      <div class="hero-meta"><span>SIGNAL ATLAS</span><span>PERSONAL PORTFOLIO</span></div>
       <div class="hero-layout">
         <div class="hero-copy">
           <p class="eyebrow student-role">CYBERSECURITY STUDENT</p>
-          <h1 id="name">Ravishka<br>Dilshan<span>.</span></h1>
+          <h1 id="name">Ravishka<br><em>Dilshan</em><span>.</span></h1>
           <p class="hero-description">I’m studying how networks and systems work, how they fail, and what it takes to protect them.</p>
           <div class="actions">
             <a class="primary" href="#work">View my projects <span aria-hidden="true">↓</span></a>
@@ -63,24 +61,10 @@
         </div>
         <figure class="cyber-map portrait-hero">
           <div class="portrait-stage">
-          <span class="figure-index">FIG. 01</span>
-          <svg viewBox="0 0 520 460" fill="none" aria-hidden="true">
-            <defs>
-              <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0v28" stroke="#50564d" stroke-opacity=".35"/></pattern>
-              <radialGradient id="glow"><stop stop-color="#c8dfaa" stop-opacity=".22"/><stop offset="1" stop-color="#c8dfaa" stop-opacity="0"/></radialGradient>
-            </defs>
-            <rect width="520" height="460" fill="url(#grid)"/>
-            <circle cx="260" cy="230" r="205" fill="url(#glow)"/>
-            <g stroke="#83967a" stroke-opacity=".5">
-              <circle cx="260" cy="230" r="167" stroke-dasharray="2 7"/>
-              <circle cx="260" cy="230" r="126"/>
-              <path d="M32 230H488M260 22V438" stroke-dasharray="3 8"/>
-            </g>
-          </svg>
-            <canvas class="glyph-sphere" aria-hidden="true"></canvas>
-            <img id="hero-portrait" src="assets/portrait-placeholder.svg" alt="Placeholder portrait" width="320" height="400" fetchpriority="high" hidden>
+            <canvas class="signal-contours" aria-hidden="true"></canvas>
+            <img id="hero-portrait" src="assets/ravishka-portrait.jpg" alt="Portrait of Ravishka Dilshan" width="981" height="1280" fetchpriority="high">
           </div>
-          <figcaption><span id="portrait-caption">PORTRAIT PLACEHOLDER</span><span>RD / 001</span></figcaption>
+          <figcaption><span id="portrait-caption">RAVISHKA DILSHAN</span><span>SIGNAL STUDY</span></figcaption>
         </figure>
       </div>
       <a class="hero-next" href="#about">Explore portfolio <span aria-hidden="true">↓</span></a>
