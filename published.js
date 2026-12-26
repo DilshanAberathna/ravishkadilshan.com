@@ -95,8 +95,8 @@ async function showPublishedContent() {
       }, {once: true});
       image.addEventListener('error', () => {
         image.src = 'assets/ravishka-portrait.jpg';
-        image.alt = 'Portrait of Ravishka Dilshan';
-        setText('#portrait-caption', 'RAVISHKA DILSHAN');
+        image.alt = 'Portrait of Rawishka Dilshan';
+        setText('#portrait-caption', 'RAWISHKA DILSHAN');
       }, {once: true});
       image.src = '/media/' + encodeURIComponent(portrait.id);
     }

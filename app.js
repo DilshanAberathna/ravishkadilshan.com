@@ -1,7 +1,5 @@
 const dialog = document.querySelector('#detail');
 const projects = [
- {title:'Network Traffic Analysis',category:'Networking / sample lab',copy:'A sample case-study layout for a security project. Your real project will explain the problem, your approach, the tools you used, and what you learned. This example does not represent completed work.',tags:['The challenge','Your process','Results & learning']},
- {title:'Security Event Investigation',category:'Defense / sample lab',copy:'An illustrative layout for a security investigation write-up. A real entry could document the lab setup, the evidence reviewed, the investigation steps, and lessons learned. The sample event counts are decorative demo data, not personal achievements.',tags:['Lab context','Evidence & analysis','Lessons learned']},
  {title:'Behind the investigation',category:'Research / illustrative concept',copy:'A place for your technical notes, lab write-ups, and research. Each entry can explain a question, document the investigation, and share the key takeaways.',tags:['Research question','Method','Findings']}
 ];
 function showDetail(title,label,copy,tags=[]){
@@ -14,7 +12,7 @@ function showDetail(title,label,copy,tags=[]){
 }
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
  document.querySelectorAll('[data-filter]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active))});
- document.querySelectorAll('.project[data-project]').forEach(card=>{card.hidden=button.dataset.filter!=='all'&&button.dataset.filter!==card.dataset.category});
+ document.querySelectorAll('.project[data-category]').forEach(card=>{card.hidden=button.dataset.filter!=='all'&&button.dataset.filter!==card.dataset.category});
 }));
 document.querySelectorAll('[data-project]').forEach(button=>button.addEventListener('click',()=>{const item=projects[Number(button.dataset.project)];showDetail(item.title,item.category,item.copy,item.tags)}));
 document.querySelectorAll('.close,.close-bottom').forEach(button=>button.addEventListener('click',()=>dialog.close()));
@@ -141,7 +139,7 @@ if ('IntersectionObserver' in window) {
  document.querySelectorAll('.cyber-map, .project-art').forEach(element => element.classList.add('motion-visible'));
 }
 document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
- document.querySelectorAll('.project[data-project]:not([hidden])').forEach((card, index) => animateElement(card, [{opacity: .3, transform: 'translateY(12px)'}, {opacity: 1, transform: 'translateY(0)'}], {duration: 350, delay: index * 50}));
+ document.querySelectorAll('.project[data-category]:not([hidden])').forEach((card, index) => animateElement(card, [{opacity: .3, transform: 'translateY(12px)'}, {opacity: 1, transform: 'translateY(0)'}], {duration: 350, delay: index * 50}));
 }));
 new MutationObserver(() => {
  if (dialog.open) animateElement(dialog, [{opacity: 0, transform: 'translateY(16px) scale(.98)'}, {opacity: 1, transform: 'translateY(0) scale(1)'}], {duration: 280});
