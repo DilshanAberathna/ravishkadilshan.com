@@ -535,3 +535,61 @@ html { scroll-padding-top: calc(var(--header-height, 68px) + 16px); }
   from { opacity: .28; translate: 0 30px; scale: .98; }
   to { opacity: 1; translate: 0 0; scale: 1; }
 }
+
+/* Section-local layers keep the texture behind the type and project artwork. */
+#main > section {
+  --grid-color: rgb(70 100 66 / 6%);
+  --scan-color: rgb(70 100 66 / 2%);
+  --aurora-color: rgb(95 145 113 / 15%);
+  position: relative;
+  isolation: isolate;
+}
+[data-theme="dark"] #main > section,
+#main > :is(.hero, .contact) {
+  --grid-color: rgb(176 215 173 / 6%);
+  --scan-color: rgb(176 215 173 / 2%);
+  --aurora-color: rgb(129 192 152 / 20%);
+}
+#main > section::before,
+#main > section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+#main > section::before {
+  background-image:
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, var(--scan-color) 0 1px, transparent 1px 5px);
+  background-size: 48px 48px, 48px 48px, auto;
+  mask-image: linear-gradient(115deg, #000, transparent 85%);
+}
+#main > section::after {
+  background:
+    radial-gradient(ellipse at 6% 0%, var(--aurora-color), transparent 52%),
+    radial-gradient(ellipse at 95% 80%, var(--aurora-color), transparent 38%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] #main > .hero::after {
+    animation: aurora-breathe 9s ease-in-out infinite alternate;
+  }
+}
+@keyframes aurora-breathe { to { opacity: .4; } }
+
+.pointer-mist {
+  position: absolute;
+  z-index: -1;
+  width: 90px;
+  height: 42px;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(126 179 142 / 34%), transparent 70%);
+  animation: mist-disperse .8s ease-out both;
+}
+@keyframes mist-disperse {
+  from { transform: translate(-50%, -50%) rotate(var(--direction)) scale(.65); }
+  to { transform: translate(-50%, -65%) rotate(var(--direction)) scale(1.55); opacity: 0; }
+}
+[data-motion="off"] .pointer-mist { display: none; }
