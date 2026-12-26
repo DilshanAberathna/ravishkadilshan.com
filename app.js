@@ -422,104 +422,11 @@ new MutationObserver(hideCursorRing).observe(document.documentElement, {
   attributeFilter: ['data-motion'],
 });
 
-// Ambient background texture for the hero: a quiet column drift of hex/ASCII
-// glyphs in the site's own palette, not a literal recreation of any film effect.
+// Nested polar curves form the portrait's signal field. Drag to change their phase.
 (() => {
-  const canvas = document.querySelector('.code-rain');
-  if (!canvas || !canvas.getContext) return;
-  const ctx = canvas.getContext('2d');
-  const glyphs = '01 0x A3 F2 9D 7C E1 6B #! $& 0101 1010'.split(' ');
-  const fontSize = 15;
-  let columns = 0;
-  let drops = [];
-  let running = false;
-  let rafId = 0;
-  let dpr = 1;
-
-  function resize() {
-    const rect = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    columns = Math.max(1, Math.floor(rect.width / fontSize));
-    drops = Array.from({length: columns}, () => Math.random() * -40);
-  }
-
-  function draw() {
-    const rect = canvas.getBoundingClientRect();
-    ctx.fillStyle = 'rgba(23, 25, 23, 0.16)';
-    ctx.fillRect(0, 0, rect.width, rect.height);
-    ctx.font = fontSize + 'px "IBM Plex Mono", monospace';
-    for (let i = 0; i < columns; i++) {
-      const glyph = glyphs[(Math.random() * glyphs.length) | 0];
-      const lit = Math.random() > 0.94;
-      ctx.fillStyle = lit ? '#d5e9b8' : 'rgba(131, 150, 122, 0.45)';
-      ctx.fillText(glyph, i * fontSize, drops[i] * fontSize);
-      if (drops[i] * fontSize > rect.height && Math.random() > 0.975) drops[i] = 0;
-      drops[i] += 0.4;
-    }
-    if (running) rafId = requestAnimationFrame(draw);
-  }
-
-  function start() {
-    if (running) return;
-    running = true;
-    canvas.classList.add('is-active');
-    resize();
-    rafId = requestAnimationFrame(draw);
-  }
-  function stop() {
-    if (!running) return;
-    running = false;
-    canvas.classList.remove('is-active');
-    cancelAnimationFrame(rafId);
-    const rect = canvas.getBoundingClientRect();
-    ctx.clearRect(0, 0, rect.width, rect.height);
-  }
-
-  let inView = true;
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(entries => {
-      inView = entries[0].isIntersecting;
-      sync();
-    }, {threshold: .05}).observe(canvas.closest('.hero'));
-  }
-
-  function sync() {
-    const on = document.documentElement.dataset.motion === 'on';
-    if (on && inView && !document.hidden) start(); else stop();
-  }
-
-  window.addEventListener('resize', () => { if (running) resize(); });
-  document.addEventListener('visibilitychange', sync);
-  new MutationObserver(sync).observe(document.documentElement, {attributes: true, attributeFilter: ['data-motion']});
-  sync();
-})();
-
-// Rotating glyph sphere behind the hero portrait: an evenly distributed
-// "Fibonacci sphere" of points, each labelled with a hex/ASCII glyph,
-// projected with simple perspective. Auto-rotates with Motion on,
-// drag-to-rotate always available since it's a direct user action.
-(() => {
-  const canvas = document.querySelector('.glyph-sphere');
-  if (!canvas || !canvas.getContext) return;
-  const ctx = canvas.getContext('2d');
-  const glyphs = '01 0x A3 F2 9D 7C E1 6B #! $&'.split(' ');
-  const pointCount = 170;
-  const points = [];
-  for (let i = 0; i < pointCount; i++) {
-    const y = 1 - (i / (pointCount - 1)) * 2;
-    const radiusAtY = Math.sqrt(1 - y * y);
-    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-    points.push({
-      x: Math.cos(theta) * radiusAtY,
-      y,
-      z: Math.sin(theta) * radiusAtY,
-      glyph: glyphs[(Math.random() * glyphs.length) | 0],
-    });
-  }
-  const tilt = -0.3;
+  const canvas = document.querySelector('.signal-contours');
+  const ctx = canvas?.getContext('2d');
+  if (!ctx) return;
   let rotation = 0;
   let dragRotation = 0;
   let dragging = false;
@@ -540,25 +447,25 @@ new MutationObserver(hideCursorRing).observe(document.documentElement, {
     const rect = canvas.getBoundingClientRect();
     const cx = rect.width / 2;
     const cy = rect.height / 2;
-    const radius = Math.min(rect.width, rect.height) * 0.37;
     ctx.clearRect(0, 0, rect.width, rect.height);
-    const angle = rotation + dragRotation;
-    const cosA = Math.cos(angle), sinA = Math.sin(angle);
-    const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
-    const projected = points.map(p => {
-      const x1 = p.x * cosA - p.z * sinA;
-      const z1 = p.x * sinA + p.z * cosA;
-      const y2 = p.y * cosT - z1 * sinT;
-      const z2 = p.y * sinT + z1 * cosT;
-      const scale = 0.55 + (z2 + 1) * 0.3;
-      return {px: cx + x1 * radius * scale, py: cy + y2 * radius * scale, z: z2, glyph: p.glyph, scale};
-    });
-    projected.sort((a, b) => a.z - b.z);
-    for (const p of projected) {
-      const alpha = 0.25 + ((p.z + 1) / 2) * 0.6;
-      ctx.font = Math.round(9 + p.scale * 5) + 'px "IBM Plex Mono", monospace';
-      ctx.fillStyle = p.z > 0.45 ? `rgba(213, 233, 184, ${alpha})` : `rgba(131, 150, 122, ${alpha})`;
-      ctx.fillText(p.glyph, p.px, p.py);
+    const phase = rotation + dragRotation;
+    const unit = Math.min(rect.width, rect.height);
+    for (let ring = 0; ring < 26; ring++) {
+      const spread = ring / 25;
+      ctx.beginPath();
+      for (let step = 0; step <= 160; step++) {
+        const angle = step * Math.PI / 80;
+        const ripple = Math.sin(3 * angle + phase + spread * 3) * .032
+          + Math.cos(5 * angle - phase * .7 + spread * 2) * .019;
+        const radius = unit * (.255 + spread * .21 + ripple * spread);
+        const x = cx + Math.cos(angle) * radius * 1.09;
+        const y = cy + Math.sin(angle) * radius;
+        if (step === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = ring % 6 === 0 ? '#ffbd80' : 'rgba(205, 174, 237, .52)';
+      ctx.stroke();
     }
     if (running) rafId = requestAnimationFrame(tick);
   }
