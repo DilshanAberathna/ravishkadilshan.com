@@ -356,6 +356,30 @@ document.body.append(cursorRing);
 let pointerPosition = null;
 let ringPosition = null;
 let cursorFrame = 0;
+let mistTime = -Infinity;
+
+function leaveMist(event, previous) {
+  if (!previous || event.timeStamp - mistTime < 65) return;
+  const dx = event.clientX - previous.x;
+  const dy = event.clientY - previous.y;
+  if (Math.hypot(dx, dy) < 1) return;
+  const section = event.target.closest('#main > section');
+  if (!section) return;
+  const bounds = section.getBoundingClientRect();
+  const x = event.clientX - bounds.left;
+  const y = event.clientY - bounds.top;
+  // Keep expanding wisps inside the section without clipping sticky content.
+  if (Math.min(x, bounds.width - x, y, bounds.height - y) < 76) return;
+  mistTime = event.timeStamp;
+  const mist = document.createElement('span');
+  mist.className = 'pointer-mist';
+  mist.setAttribute('aria-hidden', 'true');
+  mist.style.left = x + 'px';
+  mist.style.top = y + 'px';
+  mist.style.setProperty('--direction', Math.atan2(dy, dx) + 'rad');
+  section.append(mist);
+  setTimeout(() => mist.remove(), 820);
+}
 
 function hideCursorRing() {
   cursorRing.classList.remove('is-visible');
@@ -383,6 +407,7 @@ window.addEventListener('pointermove', event => {
     hideCursorRing();
     return;
   }
+  leaveMist(event, pointerPosition);
   pointerPosition = {x: event.clientX, y: event.clientY};
   if (!ringPosition) ringPosition = {...pointerPosition};
   cursorRing.classList.toggle('is-interactive', Boolean(event.target.closest('a, button, summary')));
