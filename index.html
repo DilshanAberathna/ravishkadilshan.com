@@ -8,8 +8,8 @@
   <meta name="description" content="Rawishka Dilshan, SOC analyst in Colombo, Sri Lanka. Portfolio, security projects, and technical writing.">
   <title>Rawishka Dilshan — Cybersecurity Portfolio</title>
   <link rel="preload" href="assets/fonts/bodoni-moda.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=terminal-1">
-  <script defer src="app.js?v=terminal-1"></script>
+  <link rel="stylesheet" href="style.css?v=terminal-2">
+  <script defer src="app.js?v=terminal-2"></script>
   <script defer src="published.js?v=security-notebook-1"></script>
 </head>
 <body class="is-preloading">
@@ -56,7 +56,7 @@
           <div class="actions">
             <a class="primary" href="#work">Explore security projects <span aria-hidden="true">↓</span></a>
             <a class="text-link" href="https://www.linkedin.com/in/rawishka-dilshan">LinkedIn ↗</a>
-            <a class="text-link" href="#terminal">Open terminal ↗</a>
+            <button class="text-link terminal-launch" type="button" aria-haspopup="dialog" aria-controls="terminal">Open terminal ↗</button>
             <span class="text-link is-pending" id="hero-resume" aria-disabled="true" title="Résumé not uploaded yet">Résumé — coming soon</span>
           </div>
         </div>
@@ -84,24 +84,6 @@
         <div><h2 id="about-title">About me<span>.</span></h2><p class="about-intro">I’m a SOC analyst based in Colombo, Sri Lanka. My focus is security operations: reading network traffic, investigating alerts, and documenting the evidence behind a finding. I’m currently learning threat hunting and malware analysis.</p></div>
         <div class="focus"><h3>Areas of interest</h3><ul><li><span>01</span> Network forensics</li><li><span>02</span> Defensive security</li><li><span>03</span> Threat detection and response</li></ul></div>
       </div>
-      <section id="terminal" class="profile-terminal" aria-labelledby="terminal-title" hidden>
-        <header><h3 id="terminal-title">Portfolio terminal</h3><p>Type a command or select one below.</p></header>
-        <div class="terminal-commands" role="group" aria-label="Available commands"></div>
-        <div class="terminal-log" role="log" aria-label="Command output" tabindex="0"></div>
-        <form class="terminal-form">
-          <label for="terminal-input">rd@portfolio:~$</label>
-          <input id="terminal-input" aria-label="Portfolio command" placeholder="help" maxlength="160" autocomplete="off" autocapitalize="none" spellcheck="false">
-          <button type="submit">Run</button>
-        </form>
-        <template data-command="whoami"><p>Rawishka Dilshan · SOC Analyst · Colombo, Sri Lanka</p></template>
-        <template data-command="focus"><p>My work centers on threat detection, incident response, and network forensics. I follow evidence that explains what happened and helps an analyst decide what to do next.</p></template>
-        <template data-command="projects"><p><a href="https://github.com/DilshanAberathna/Simple_Network_Sniffer">HTTP Traffic Sniffer ↗</a> — Inspect plaintext HTTP requests with Python and Scapy.</p><p><a href="https://github.com/DilshanAberathna/ravishkadilshan.com/blob/main/ADMIN-AUTH.md">Passkey-protected publishing ↗</a> — How this portfolio secures its admin sign-in.</p></template>
-        <template data-command="inspect"><p>HTTP field note · illustrative capture</p><pre>Destination    192.0.2.24
-Request        GET /notes HTTP/1.1
-Host           lab.example</pre><p>The client asked lab.example for /notes. The IP identifies the destination, while the Host header identifies the site. We’d need the response to know whether the request succeeded.</p></template>
-        <template data-command="learning"><p>I’m currently studying threat hunting and malware analysis.</p></template>
-        <template data-command="contact"><p><a href="https://github.com/DilshanAberathna">GitHub ↗</a> · <a href="https://www.linkedin.com/in/rawishka-dilshan">LinkedIn ↗</a></p></template>
-      </section>
       <div class="lock-panel">
         <svg class="lock-symbol" viewBox="-60 -80 120 160" aria-hidden="true" focusable="false">
           <path class="lock-outline" d="M -29 -18 H -40 Q -48 -18 -48 -10 V 43 Q -48 51 -40 51 H 40 Q 48 51 48 43 V -10 Q 48 -18 40 -18 H 29"/>
@@ -243,6 +225,44 @@ Host           lab.example</pre><p>The client asked lab.example for /notes. The 
     </nav>
     <a href="#home">Back to top ↑</a>
   </footer>
+
+  <dialog id="terminal" class="profile-terminal" aria-labelledby="terminal-title">
+    <header class="terminal-bar">
+      <h2 id="terminal-title"><span aria-hidden="true">▸</span> rd@portfolio — terminal</h2>
+      <button type="button" class="terminal-close" aria-label="Close terminal">×</button>
+    </header>
+    <div class="terminal-screen">
+      <div class="terminal-log" role="log" aria-label="Terminal transcript"></div>
+      <form class="terminal-form">
+        <label for="terminal-input">rd@portfolio:~$</label>
+        <input id="terminal-input" aria-label="Portfolio command" maxlength="160" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" autofocus>
+        <button type="submit" aria-label="Run command">↵</button>
+      </form>
+    </div>
+    <details class="terminal-shortcuts"><summary>Commands</summary><div class="terminal-commands"></div></details>
+    <template data-command="whoami"><pre>user      Rawishka Dilshan
+role      SOC Analyst
+location  Colombo, Sri Lanka</pre></template>
+    <template data-command="focus"><pre>01  threat detection
+02  incident response
+03  network forensics</pre></template>
+    <template data-command="projects"><pre>PROJECT                    DESCRIPTION
+<a href="https://github.com/DilshanAberathna/Simple_Network_Sniffer">http-traffic-sniffer</a>       HTTP inspection with Python / Scapy
+<a href="https://github.com/DilshanAberathna/ravishkadilshan.com/blob/main/ADMIN-AUTH.md">passkey-publishing</a>         Portfolio admin sign-in with FIDO2</pre></template>
+    <template data-command="inspect"><pre># illustrative HTTP trace
+dst.ip       192.0.2.24
+http.host    lab.example
+http.method  GET
+http.path    /notes
+http.version HTTP/1.1
+
+observation  Client requested /notes from lab.example.
+response     No response in this sample.</pre></template>
+    <template data-command="learning"><pre>studying  threat hunting
+          malware analysis</pre></template>
+    <template data-command="contact"><pre>github    <a href="https://github.com/DilshanAberathna">github.com/DilshanAberathna</a>
+linkedin  <a href="https://www.linkedin.com/in/rawishka-dilshan">linkedin.com/in/rawishka-dilshan</a></pre></template>
+  </dialog>
 
   <dialog id="detail" aria-labelledby="dialog-title" aria-describedby="dialog-copy">
     <button class="close" type="button" aria-label="Close preview">×</button>
