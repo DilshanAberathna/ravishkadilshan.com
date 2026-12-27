@@ -679,28 +679,36 @@ body:has(#home) {
   .packet-fields summary::after { grid-area: 1 / 3; }
 }
 
+.terminal-launch { background: transparent; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; }
 .profile-terminal {
-  position: relative;
-  z-index: 2;
-  margin-top: 40px;
-  padding: clamp(18px, 3vw, 36px);
-  border: 1px solid #6e5e74;
-  border-inline-start: 4px solid #ffc28b;
-  background: #201b29;
-  color: #f4ecf6;
-  font: 500 16px/1.55 var(--mono);
-  scroll-margin-top: 12px;
+  width: min(760px, calc(100vw - 24px));
+  max-height: 88dvh;
+  padding: 0;
+  background: #101516;
+  border: 1px solid #536364;
+  border-radius: 9px;
+  color: #e2e9e7;
+  box-shadow: 0 28px 90px #0009;
+  font: 500 16px/1.5 var(--mono);
 }
-.profile-terminal h3 { font: 600 clamp(26px, 3vw, 38px)/1.2 var(--display); }
-.profile-terminal header p { margin-top: 6px; color: #d8cbdc; }
-.terminal-commands { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 16px; }
-.profile-terminal button { padding: 6px 12px; background: #342a3e; border: 1px solid #827088; border-radius: 3px; color: #fff2e4; }
-.profile-terminal button:hover { border-color: #ffc28b; }
-.terminal-log { max-height: 20rem; min-height: 4.5rem; overflow: auto; overflow-wrap: anywhere; }
-.terminal-log > div { margin-bottom: 1em; }
-.terminal-log strong { display: block; color: #ffd2a8; }
-.terminal-log pre { white-space: pre-wrap; margin: .4em 0; font: inherit; }
-.terminal-log a { color: #ffca9a; text-decoration: underline; }
-.terminal-form { display: flex; gap: 8px; align-items: center; border-top: 1px solid #6e5e74; padding-top: 12px; }
-.terminal-form label { color: #ffca9a; }
-.terminal-form input { flex: 1; min-width: 0; padding: 6px; color: inherit; font: inherit; background: transparent; border: 0; }
+.profile-terminal[open] { display: flex; flex-direction: column; }
+.profile-terminal::backdrop { background: #0c0b12ba; }
+.terminal-bar { display: flex; align-items: center; justify-content: space-between; background: #212828; border-bottom: 1px solid #475151; padding-inline: 16px 6px; }
+.terminal-bar h2 { font: inherit; font-size: 15px; margin: 0; letter-spacing: 0; }
+.terminal-bar h2 span, .terminal-log strong, .terminal-form label { color: #a8dfbc; }
+.profile-terminal button { color: inherit; background: transparent; border: 0; }
+.terminal-close { font-size: 24px; width: 44px; height: 44px; }
+.terminal-screen { padding: clamp(12px, 2vw, 22px); height: min(48dvh, 360px); overflow-y: auto; min-height: 0; }
+.terminal-log { overflow-wrap: anywhere; color: #c9d5d0; }
+.terminal-log > div { margin: .7em 0; }
+.terminal-log strong { display: block; }
+.terminal-log pre { white-space: pre-wrap; margin: 0; font: inherit; }
+.terminal-log a { color: #a7d8e6; text-decoration: underline; }
+.terminal-form { display: flex; gap: 7px; align-items: baseline; margin-top: .6em; }
+.terminal-form input { flex: 1; min-width: 0; background: transparent; border: 0; color: #eff5f0; font: inherit; caret-color: #b7efc4; }
+.terminal-form button { min-width: 36px; }
+.terminal-shortcuts { border-top: 1px solid #374240; padding: 6px 16px; color: #bdcbc6; font-size: 14px; }
+.terminal-shortcuts summary { width: fit-content; cursor: pointer; }
+.terminal-commands { display: flex; flex-wrap: wrap; gap: 4px; }
+.terminal-commands button { padding: 5px 8px; text-decoration: underline; }
+body:has(.profile-terminal[open]) { overflow: hidden; }
