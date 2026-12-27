@@ -524,3 +524,64 @@ new MutationObserver(hideCursorRing).observe(document.documentElement, {
   sync();
   if (!running) { resize(); draw(); }
 })();
+
+(() => {
+  const terminal = document.querySelector('#terminal');
+  if (!terminal) return;
+  const log = terminal.querySelector('.terminal-log');
+  const input = terminal.querySelector('input');
+  const shortcuts = terminal.querySelector('.terminal-commands');
+  const commands = new Map([
+    ['help', 'Show all commands'],
+    ['whoami', 'Meet Rawishka'],
+    ['focus', 'See what I investigate'],
+    ['projects', 'Explore my security work'],
+    ['inspect', 'Read an example HTTP request'],
+    ['learning', 'See what I’m studying'],
+    ['contact', 'Find me online'],
+    ['clear', 'Clear the terminal'],
+  ]);
+
+  function run(value) {
+    const command = value.trim().toLowerCase();
+    if (!command) return;
+    input.value = '';
+    if (command === 'clear') {
+      log.replaceChildren();
+      return;
+    }
+    const entry = document.createElement('div');
+    const prompt = document.createElement('strong');
+    prompt.textContent = '$ ' + command;
+    entry.append(prompt);
+    if (command === 'help') {
+      const list = document.createElement('pre');
+      list.textContent = Array.from(commands, ([name, hint]) => name.padEnd(10) + hint).join('\n');
+      entry.append(list);
+    } else if (commands.has(command)) {
+      const template = terminal.querySelector('template[data-command="' + command + '"]');
+      entry.append(template.content.cloneNode(true));
+    } else {
+      entry.append(document.createTextNode('Unknown command. Type help to see the list.'));
+    }
+    log.append(entry);
+    if (log.childElementCount > 40) log.firstElementChild.remove();
+    log.scrollTop = log.scrollHeight;
+  }
+
+  for (const [name, hint] of commands) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.title = hint;
+    button.addEventListener('click', () => run(name));
+    shortcuts.append(button);
+  }
+  terminal.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    run(input.value);
+    input.focus();
+  });
+  terminal.hidden = false;
+  run('whoami');
+})();
