@@ -32,10 +32,21 @@ document.querySelector("#field").onchange = (event) =>
     ["learning", "See what I’m studying"],
     ["contact", "Find me online"],
     ["clear", "Clear the terminal"],
+    ["pwd", "Print the portfolio directory"],
+    ["ls", "List portfolio files"],
+    ["cat", "Read a portfolio file, e.g. cat focus.txt"],
+    ["history", "List commands from this session"],
+    ["exit", "Close this session window"],
   ]);
 
   const launcher = document.querySelector(".terminal-launch");
   const screen = terminal.querySelector(".terminal-screen");
+  const files = new Map(
+    Array.from(
+      terminal.querySelectorAll("template[data-command]"),
+      (template) => [template.dataset.command + ".txt", template],
+    ),
+  );
   const history = [];
   let position = 0;
   let draft = "";
@@ -54,6 +65,23 @@ document.querySelector("#field").onchange = (event) =>
   );
 
   input.addEventListener("keydown", (event) => {
+    if (event.ctrlKey && event.key.toLowerCase() === "l") {
+      event.preventDefault();
+      log.replaceChildren();
+      return;
+    }
+    if (event.key === "Tab" && !event.shiftKey && input.value.trim()) {
+      const line = input.value.trimStart();
+      const completingFile = line.startsWith("cat ");
+      const prefix = completingFile ? line.slice(4) : line;
+      const candidates = completingFile ? files.keys() : commands.keys();
+      const matches = [...candidates].filter((name) => name.startsWith(prefix));
+      if (matches.length === 1 && matches[0] !== prefix) {
+        event.preventDefault();
+        input.value = (completingFile ? "cat " : "") + matches[0];
+      }
+      return;
+    }
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     event.preventDefault();
     if (position === history.length) draft = input.value;
@@ -64,14 +92,18 @@ document.querySelector("#field").onchange = (event) =>
   });
 
   function run(value) {
-    const command = value.trim().toLowerCase();
+    const [command, ...args] = value.trim().toLowerCase().split(/\s+/);
     if (!command) return;
     history.push(value.trim());
     if (history.length > 100) history.shift();
     position = history.length;
     draft = "";
     input.value = "";
-    if (command === "clear") {
+    if (command === "exit" && !args.length) {
+      terminal.close();
+      return;
+    }
+    if (command === "clear" && !args.length) {
       log.replaceChildren();
       return;
     }
@@ -79,7 +111,28 @@ document.querySelector("#field").onchange = (event) =>
     const prompt = document.createElement("strong");
     prompt.textContent = "rd@portfolio:~$ " + value.trim();
     entry.append(prompt);
-    if (command === "help") {
+    const output = document.createElement("pre");
+    if (command === "cat") {
+      const file = files.get(args[0]);
+      if (args.length === 1 && file)
+        output.append(file.content.cloneNode(true));
+      else
+        output.textContent =
+          args.length === 1
+            ? "cat: " + args[0] + ": no such file"
+            : "usage: cat FILE";
+      entry.append(output);
+    } else if (args.length && commands.has(command)) {
+      entry.append("usage: " + command);
+    } else if (["pwd", "ls", "history"].includes(command)) {
+      if (command === "pwd") output.textContent = "/home/rd/portfolio";
+      if (command === "ls") output.textContent = [...files.keys()].join("    ");
+      if (command === "history")
+        output.textContent = history
+          .map((line, index) => String(index + 1).padStart(3) + "  " + line)
+          .join("\n");
+      entry.append(output);
+    } else if (command === "help") {
       const list = document.createElement("pre");
       list.textContent = Array.from(
         commands,
@@ -119,6 +172,7 @@ document.querySelector("#field").onchange = (event) =>
     run(input.value);
     input.focus();
   });
-  log.textContent = "Portfolio shell · type help for commands.";
+  log.textContent =
+    "Portfolio shell · type help or ls. Tab completes commands and filenames.";
   if (location.hash === "#terminal") openTerminal();
 })();

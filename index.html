@@ -12,15 +12,39 @@
     <link rel="stylesheet" href="/assets/portfolio.css" />
     <script defer src="/app.js?v=fieldnotes"></script>
     <script defer src="/published.js?v=fieldnotes"></script>
+    <script defer src="/assets/atmosphere.js"></script>
   </head>
   <body>
+    <canvas class="atmosphere" aria-hidden="true"></canvas>
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <span id="name" class="name">Rawishka Dilshan</span>
-      <nav aria-label="Main navigation">
-        <a href="#work">Projects</a><a href="#notes">Field notes</a
-        ><a href="#about">About</a><a href="#contact">Contact</a
-        ><button class="terminal-launch">&gt;_ Terminal</button>
+      <div class="nav-actions">
+        <button
+          class="nav-menu"
+          aria-controls="portfolio-nav"
+          aria-expanded="false"
+          hidden
+        >
+          Menu</button
+        ><button
+          class="terminal-launch"
+          aria-haspopup="dialog"
+          aria-controls="terminal"
+        >
+          &gt;_ Terminal
+        </button>
+      </div>
+      <nav
+        class="portfolio-nav"
+        id="portfolio-nav"
+        aria-label="Main navigation"
+      >
+        <a href="#about">About</a><a href="#career">Work</a
+        ><a href="#background">Education</a><a href="#practice">Achievements</a
+        ><a href="#work">Projects</a><a href="#toolkit">Skills</a
+        ><a href="#writing">Blogs</a><a href="#writeups">Writeups</a
+        ><a href="#github">GitHub</a><a href="#contact">Contact</a>
       </nav>
     </header>
     <main id="main">
@@ -103,7 +127,7 @@
         </div>
       </section>
       <section id="notes">
-        <h2>Field notes</h2>
+        <h2 id="writing">Blogs &amp; field notes</h2>
         <details class="field-note" id="http-note">
           <summary>
             Reading an HTTP request <span>Network analysis</span>
@@ -149,7 +173,56 @@ Host: lab.example</pre>
         </p>
         <div id="profile-media"></div>
       </section>
-      <div id="published-sections"></div>
+      <div id="published-sections">
+        <section id="career" class="published-group">
+          <h2>Work</h2>
+          <div class="section-entries">
+            <p>
+              My security work focuses on traffic analysis, threat detection,
+              and incident response.
+            </p>
+          </div>
+        </section>
+        <section id="background" class="published-group">
+          <h2>Education</h2>
+          <div class="section-entries">
+            <p>
+              My current independent study covers threat hunting and malware
+              analysis.
+            </p>
+          </div>
+        </section>
+        <section id="practice" class="published-group">
+          <h2>Achievements</h2>
+          <div class="section-entries">
+            <p>Published milestones will appear here.</p>
+          </div>
+        </section>
+        <section id="toolkit" class="published-group">
+          <h2>Skills</h2>
+          <div class="section-entries">
+            <p>Python · Scapy · HTTP analysis · Security documentation</p>
+          </div>
+        </section>
+        <section id="writeups" class="published-group">
+          <h2>Writeups</h2>
+          <div class="section-entries">
+            <p>
+              <a href="notes/http-request.html">Reading an HTTP request ↗</a>
+            </p>
+          </div>
+        </section>
+        <section id="github" class="published-group">
+          <h2>GitHub</h2>
+          <div class="section-entries">
+            <p>
+              <a href="https://github.com/DilshanAberathna"
+                >Explore my public repositories ↗</a
+              >
+            </p>
+          </div>
+        </section>
+      </div>
     </main>
     <footer id="contact">
       <h2>Contact</h2>
