@@ -9,13 +9,33 @@
       content="A short field note on distinguishing a network destination, an HTTP request and a response."
     />
     <link rel="stylesheet" href="/assets/portfolio.css" />
+    <script defer src="/assets/atmosphere.js"></script>
   </head>
   <body>
+    <canvas class="atmosphere" aria-hidden="true"></canvas>
     <header class="top">
       <a class="name" href="/">Rawishka Dilshan</a>
-      <nav aria-label="Portfolio">
-        <a href="/#work">Projects</a><a href="/#notes">Field notes</a
+      <div class="nav-actions">
+        <button
+          class="nav-menu"
+          aria-controls="portfolio-nav"
+          aria-expanded="false"
+          hidden
+        >
+          Menu</button
         ><a href="/#terminal">Terminal</a>
+      </div>
+      <nav
+        class="portfolio-nav"
+        id="portfolio-nav"
+        aria-label="Main navigation"
+      >
+        <a href="/#about">About</a><a href="/#career">Work</a
+        ><a href="/#background">Education</a
+        ><a href="/#practice">Achievements</a><a href="/#work">Projects</a
+        ><a href="/#toolkit">Skills</a><a href="/#writing">Blogs</a
+        ><a href="/#writeups">Writeups</a><a href="/#github">GitHub</a
+        ><a href="/#contact">Contact</a>
       </nav>
     </header>
     <main class="reading">

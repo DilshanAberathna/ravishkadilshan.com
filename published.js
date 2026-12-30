@@ -109,15 +109,21 @@ async function showPublishedContent() {
     section.append(heading, ...items.map(entryCard));
     extra.append(section);
   }
-  for (const [key, title] of Object.entries({
-    achievements: "Achievements",
-    career: "Experience",
-    background: "Education",
-    toolkit: "Skills",
-    github: "GitHub projects",
-    writeups: "Lab write-ups",
-  }))
-    addSection(key === "achievements" ? "practice" : key, title, group(key));
+  for (const key of [
+    "achievements",
+    "career",
+    "background",
+    "toolkit",
+    "github",
+    "writeups",
+  ]) {
+    const entries = group(key);
+    if (!entries.length) continue;
+    const id = key === "achievements" ? "practice" : key;
+    document
+      .querySelector("#" + id + " .section-entries")
+      .replaceChildren(...entries.map(entryCard));
+  }
   for (const entry of group("sections")) {
     addSection("custom-" + entry.id, entry.title, [entry]);
     extra.lastElementChild.querySelector("h3").remove();
