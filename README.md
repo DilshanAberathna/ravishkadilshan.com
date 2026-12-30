@@ -1,16 +1,8 @@
-# Portfolio UI concept
+# Rawishka Dilshan’s security portfolio
 
-A local, responsive portfolio prototype inspired by the supplied Renando references. All names, projects, and focus areas are explicitly illustrative pending personal details. No login, analytics, external account connection, or message delivery is implemented.
+The homepage presents security projects, interactive HTTP examples, field notes, and a command-line profile. The public interface uses a black background and cobalt accents. Monospaced text uses Monofrik when installed locally and the bundled Inconsolata fallback.
 
-Open index.html directly or run:
-
-    python3 -m http.server 4173 --bind 127.0.0.1
-
-Visit http://127.0.0.1:4173. Google Fonts are optional network resources; system fallbacks work offline.
-
-Files: index.html (content), style.css (responsive visual design), app.js (filters, accessible native dialogs, mobile menu).
-
-Personalization: user confirmed they are a cybersecurity student. Display name is inferred from the supplied LinkedIn URL (ravishkadilshan); exact profile retrieval returned HTTP 999. Education, certifications, achievements, and specific focus areas are unverified and must not be inferred from similarly named profiles. LinkedIn URL is connected; remaining profile buttons and lab content are placeholders.
+Run `npm ci` and `npm run build` to generate the static deployment in `public/`. The homepage also works from a local HTTP server with its built-in content when the publishing API is unavailable.
 
 ## Local publishing
 
