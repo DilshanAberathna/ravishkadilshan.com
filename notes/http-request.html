@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reading an HTTP request — Rawishka Dilshan</title>
+    <meta
+      name="description"
+      content="A short field note on distinguishing a network destination, an HTTP request and a response."
+    />
+    <link rel="stylesheet" href="/assets/portfolio.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="name" href="/">Rawishka Dilshan</a>
+      <nav aria-label="Portfolio">
+        <a href="/#work">Projects</a><a href="/#notes">Field notes</a
+        ><a href="/#terminal">Terminal</a>
+      </nav>
+    </header>
+    <main class="reading">
+      <a href="/#notes">← Field notes</a>
+      <h1>Reading an HTTP request</h1>
+      <p class="byline">Rawishka Dilshan · Network analysis</p>
+      <p>
+        A packet capture can show what a client asked for. Here’s how I read a
+        short example and decide what the evidence supports.
+      </p>
+      <nav aria-label="In this note">
+        <a href="#capture">The capture</a
+        ><a href="#interpretation">Interpretation</a
+        ><a href="#next">Next evidence</a>
+      </nav>
+      <h2 id="capture">The capture</h2>
+      <p>
+        Suppose a client connects to the documentation address
+        <code>192.0.2.24</code>. A plaintext HTTP request in that connection
+        contains these lines.
+      </p>
+      <pre><code>GET /notes HTTP/1.1
+Host: lab.example</code></pre>
+      <h2 id="interpretation">Interpretation</h2>
+      <p>
+        The request line gives the method, path, and protocol version. The Host
+        header identifies the site the client intended to reach. I keep that
+        value separate from the network destination because several sites can
+        share an IP address.
+      </p>
+      <h2 id="next">Next evidence</h2>
+      <p>
+        To learn what happened next, I look for the matching response in the
+        same connection. A status code describes the server’s reported outcome.
+        If the capture ends with the request, the result stays unknown.
+      </p>
+      <a href="/#work">Explore the HTTP Traffic Sniffer ↗</a>
+    </main>
+  </body>
+</html>
